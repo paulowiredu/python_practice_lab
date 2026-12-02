@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Practice Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly workbench, clear and direct, like a good lab manual.
+   IDEA: a medicine-box label: one task per box, dose = one exercise at a time.
+   PICTURE: the working editor and exercise card are the picture, at the top.
+   COLOUR and TYPE: white, emerald #00a86b, pale pink #ffd6e0, black; Schibsted Grotesk + JetBrains Mono.
+   LAYOUT: rectangles cut like a box: task | editor side by side on desktop, stacked on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0a0a0a,#e9f7ef);--mut:light-dark(#3d4a44,#a9c7b8);--em:#00a86b;--emk:#04140d;--pink:light-dark(#ffd6e0,#3b1d27);--line:light-dark(#0a0a0a,#2c5a44);--soft:light-dark(#f1f7f3,#0a2219);--code:#0c1d15;--codeink:#e6fff2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--em);color:var(--emk)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;font-size:17px;max-width:60ch}
+.tally{font-weight:800;font-size:17px;white-space:nowrap;border:2px solid var(--emk);padding:8px 14px}
+code,pre,textarea{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{background:var(--soft);padding:1px 5px;font-size:.9em;overflow-wrap:anywhere}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--line);margin-bottom:12px}
+.tab{min-height:44px;padding:0 18px;border:0;background:none;color:var(--ink);font:700 16px "Schibsted Grotesk",sans-serif;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{border-bottom-color:var(--em)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Schibsted Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.dim{opacity:.55}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0 0 14px}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--line)}
+.seg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font:700 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--em);color:var(--emk)}
+.seg button:disabled{opacity:.45;cursor:default}
+.upto{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.upto select{min-height:44px;font:600 16px "Schibsted Grotesk",sans-serif;padding:0 10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.srcnote{font-size:14px;color:var(--mut);margin:-6px 0 14px;max-width:80ch}
+.busy{display:inline-block;width:14px;height:14px;border:3px solid var(--em);border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-1px}
+@media(prefers-reduced-motion:no-preference){.busy{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.work{display:grid;grid-template-columns:minmax(0,1fr);border:2px solid var(--line);margin-top:10px}
+@media(min-width:960px){.work{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.ide{border-left:2px solid var(--line)}}
+.task,.ide{padding:clamp(16px,2.4vw,28px)}
+.ide{background:var(--soft)}
+@media(max-width:959px){.ide{border-top:2px solid var(--line)}}
+.meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.meta span{border:1.5px solid var(--line);padding:2px 8px;color:var(--ink)}
+.meta .lv{background:var(--em);border-color:var(--em);color:var(--emk)}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:4px 0 12px;font-weight:800;text-wrap:balance}
+.prompt{max-width:68ch}
+.prompt p{margin:0 0 10px}
+ol.steps{padding-left:22px;margin:8px 0 12px}ol.steps li{margin-bottom:6px}
+.note{font-size:14px;color:var(--mut);border-left:4px solid var(--em);padding:4px 0 4px 10px;margin:10px 0}
+details.hint{margin:10px 0}details.hint summary{cursor:pointer;font-weight:700;min-height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.btn{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--em);border-color:var(--em);color:var(--emk)}
+.btn.pk{background:var(--pink)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+label.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:15px;margin:0 0 6px}
+label.lab small{font-weight:400;color:var(--mut);font-size:13px}
+textarea{width:100%;background:var(--code);color:var(--codeink);border:2px solid var(--line);padding:12px;font-size:16px;line-height:1.5;resize:vertical;tab-size:4;caret-color:var(--em)}
+#code{min-height:300px}
+#stdin{min-height:76px;font-size:15px}
+details.in{margin-top:10px}details.in summary{cursor:pointer;font-weight:700;min-height:36px}
+pre{overflow-x:auto;margin:0}
+#out{background:#000;color:#d7ffe9;border:2px solid var(--line);padding:12px;min-height:110px;max-height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
+#out .err{color:#ff9db4}#out .sys{color:#7fdcb0}
+.status{font-size:14px;color:var(--mut);min-height:22px;margin:6px 0}
+.sol{background:var(--pink);border:2px solid var(--line);margin-top:14px;padding:14px}
+.sol h3{margin:0 0 8px;font-size:18px}
+.sol pre{background:var(--code);color:var(--codeink);padding:12px;font-size:14px;line-height:1.5;max-height:460px;overflow:auto}
+.prog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:8px 28px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 110px 34px;gap:10px;align-items:center;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
+.bar{height:12px;background:var(--soft);border:1.5px solid var(--line)}.bar i{display:block;height:100%;background:var(--em)}
+.prow b{text-align:right}
+h3.sec{font-size:24px;margin:0 0 12px}
+footer{font-size:14px;color:var(--mut)}
+footer a{color:inherit}
+@media(prefers-reduced-motion:no-preference){.work{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Python Practice Lab</h1>
+  <p>Unlimited exercises and projects for every chapter of <i>Python Crash Course</i>, each one new. Write the code, run it here, and open the solution if you get stuck.</p></div>
+  <div class="tally" id="tally">0 solved</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Where exercises come from">
+      <button id="s-ai" aria-pressed="true">New from Claude · unlimited</button>
+      <button id="s-bi" aria-pressed="false">Built-in · instant</button>
+    </div>
+    <label class="upto" for="upto">I've studied up to
+      <select id="upto"></select>
+    </label>
+  </div>
+  <p class="srcnote" id="srcnote"></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-ex" aria-selected="true">Exercises</button>
+    <button class="tab" role="tab" id="t-pj" aria-selected="false">Projects</button>
+  </div>
+  <div class="chips" id="chips" aria-label="Choose a topic"></div>
+
+  <section class="work" id="work">
+    <div class="task">
+      <div class="meta" id="meta"></div>
+      <h2 id="title">Loading…</h2>
+      <div class="prompt" id="prompt"></div>
+      <div class="row">
+        <button class="btn pri" id="next">New exercise →</button>
+        <button class="btn" id="done">Mark as solved</button>
+      </div>
+      <div class="row">
+        <button class="btn pk" id="showsol">Show solution</button>
+      </div>
+      <div class="sol" id="sol" hidden>
+        <h3>Solution</h3>
+        <pre id="solcode"></pre>
+        <div class="row">
+          <button class="btn" id="copysol">Copy</button>
+          <button class="btn" id="usesol">Put in editor</button>
+          <button class="btn" id="runsol">Run solution</button>
+        </div>
+        <div class="status" id="copymsg"></div>
+      </div>
+    </div>
+    <div class="ide">
+      <label class="lab" for="code">Your code <small>Tab indents · Ctrl/⌘ + Enter runs</small></label>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <details class="in" id="indet">
+        <summary>Program input (for <code>input()</code>)</summary>
+        <label class="lab" for="stdin"><span>One line per <code>input()</code> call</span></label>
+        <textarea id="stdin" spellcheck="false" autocapitalize="off"></textarea>
+      </details>
+      <div class="row">
+        <button class="btn pri" id="run">▶ Run</button>
+        <button class="btn" id="stop" disabled>Stop</button>
+        <button class="btn" id="reset">Reset code</button>
+      </div>
+      <div class="status" id="status">Python runs right in your browser. The first run downloads it (about 10 MB).</div>
+      <pre id="out" aria-live="polite"></pre>
+    </div>
+  </section>
+
+  <section style="margin-top:36px">
+    <h3 class="sec">Your progress</h3>
+    <div class="prog" id="prog"></div>
+    <div class="row"><button class="btn" id="clearprog">Reset progress</button></div>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 99 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
+</div></footer>
+
+<script>
+{
+/* ---------- helpers ---------- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const sm=(a,n)=>{const c=a.slice();for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c.slice(0,n)};
+const T=s=>String(s).replace(/\b[a-z]/g,c=>c.toUpperCase());
+const q=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+const L=a=>'['+a.map(q).join(', ')+']';
+const P=(s,...v)=>String.raw(s,...v).replace(/^\n/,'');
+const D='$';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/~([^~]+)~/g,'<code>$1</code>');
+const dict=(pairs,ind='    ')=>'{\n'+pairs.map(([k,v])=>`${ind}${q(k)}: ${v},`).join('\n')+'\n}';
+
+/* ---------- word pools ---------- */
+const NAMES=['ama','kwame','lucia','ravi','mei','omar','sofia','diego','hana','yaw','nia','liam','zara','tomas','aisha','kofi','elena','jin'];
+const LAST=['mensah','okafor','garcia','tanaka','boateng','silva','kim','novak','haddad','owusu','patel','larsen'];
+const FOODS=['jollof rice','pizza','sushi','tacos','pad thai','waakye','ramen','falafel','lasagna','kelewele','curry','burritos','pho','dumplings'];
+const CITIES=[['accra','ghana'],['kumasi','ghana'],['memphis','united states'],['lisbon','portugal'],['tokyo','japan'],['kyoto','japan'],['nairobi','kenya'],['lima','peru'],['oslo','norway'],['cairo','egypt'],['toronto','canada'],['seoul','south korea'],['dublin','ireland'],['lagos','nigeria']];
+const ANIMALS=['dog','cat','parrot','rabbit','hamster','turtle','goldfish','lizard'];
+const PETN=['bingo','luna','milo','kiki','rocky','pepper','zuri','biscuit','shadow','coco'];
+const LANGS=['python','javascript','rust','c','go','java','ruby','kotlin'];
+const CARS=['toyota','honda','subaru','tesla','ford','bmw','kia','audi','mazda'];
+const FRUITS=['mango','banana','apple','pineapple','orange','pawpaw','grape','kiwi','cherry','guava'];
+const RIVERS=[['nile','egypt'],['volta','ghana'],['amazon','brazil'],['danube','austria'],['mississippi','the united states'],['yangtze','china'],['niger','mali'],['thames','england'],['ganges','india']];
+const TOPS=['pepperoni','mushrooms','onions','olives','extra cheese','pineapple','peppers','sausage','spinach'];
+const REST=['the golden spoon','mama put kitchen','blue lotus','harbor grill','spice route','the corner table','sunset diner'];
+const CUIS=['ghanaian food','japanese food','italian food','mexican food','thai food','street food','vegan food'];
+const FLAV=['vanilla','chocolate','mango sorbet','strawberry','coffee','coconut','mint chip','salted caramel'];
+const BANDS=['the night owls','blue harmattan','echo river','paper lanterns','midnight tide','neon savanna'];
+const ALBUMS=['first light','open roads','city of rain','gold coast','after hours','slow motion'];
+const FIELDS=['physics','biology','engineering','music','economics','nursing','data science'];
+const HOBBIES=['chess','football','painting','hiking','cooking','photography','gardening'];
+const GLOSS=[['variable','A name that refers to a value.'],['list','An ordered, changeable collection of items.'],['tuple','An ordered collection that cannot be changed.'],['dictionary','A collection of key-value pairs.'],['loop','Code that repeats for each item or until a condition changes.'],['function','A named block of code that does one job.'],['string','A series of characters.'],['boolean','A value that is either True or False.'],['slice','A part of a list taken by index range.'],['method','A function that belongs to an object.'],['class','A blueprint for making objects.'],['exception','An object Python creates when an error happens.']];
+const E=(t,p,s,o={})=>({t,p,s,...o});
+
+/* ---------- chapter generators ---------- */
+const CH=[
+{id:'c2',n:2,name:'Variables & simple data types',g:[
+()=>{const n=T(pk(NAMES));return E('Personal message',`Store the name "${n}" in a variable called ~name~. Use an f-string to print: Hello ${n}, would you like to learn some Python today?`,P`
+name = "${n}"
+print(f"Hello {name}, would you like to learn some Python today?")`,{l:'Warm-up'})},
+()=>{const raw=pk(NAMES)+' '+pk(LAST);const w=[...raw].map(c=>Math.random()<.5?c.toUpperCase():c).join('');return E('Name cases',`Store the messy name "${w}" in a variable. Print it in lowercase, in UPPERCASE, and in Title Case using ~lower()~, ~upper()~ and ~title()~.`,P`
+name = "${w}"
+print(name.lower())
+print(name.upper())
+print(name.title())`,{l:'Warm-up'})},
+()=>{const n=T(pk(NAMES));return E('Stripping whitespace',`Store "${n}" in a variable with a tab and spaces before it and spaces plus a newline after it (~"\\t  ${n}  \\n"~). Print it inside square brackets four times: unchanged, then with ~lstrip()~, ~rstrip()~ and ~strip()~, so you can see the whitespace disappear.`,P`
+name = "\t  ${n}  \n"
+print(f"[{name}]")
+print(f"[{name.lstrip()}]")
+print(f"[{name.rstrip()}]")
+print(f"[{name.strip()}]")`,{l:'Core'})},
+()=>{const f=pk(['python_notes','budget_2026','vacation_photos','lab_report','grocery_list'])+pk(['.txt','.csv','.md','.py']);const ext=f.slice(f.lastIndexOf('.'));const site=pk(['python.org','nostarch.com','example.com','docs.python.org']);return E('Removing prefixes and suffixes',`Store the filename "${f}" and the URL "https://${site}" in variables. Print the filename without its "${ext}" extension using ~removesuffix()~, and the URL without "https://" using ~removeprefix()~.`,P`
+filename = "${f}"
+url = "https://${site}"
+print(filename.removesuffix("${ext}"))
+print(url.removeprefix("https://"))`,{l:'Core'})},
+()=>{const N=ri(6,20),a=ri(1,N-1),b=ri(2,9),k=ri(2,5);const dv=[];for(let d=2;d<N;d++)if(N%d===0)dv.push(d);const d=dv.length?pk(dv):1;return E(`Number ${N}`,`Write four ~print()~ calls that use addition, subtraction, multiplication and division. Each result must be ${N}. (Division always gives a float, so that one prints ${N}.0.)`,P`
+print(${a} + ${N-a})
+print(${N+b} - ${b})
+print(${d} * ${N/d})
+print(${N*k} / ${k})`,{l:'Warm-up'})},
+()=>{const it=pk(FOODS),pr=(ri(150,1999)/100).toFixed(2),qt=ri(2,9),tx=pk([5,6.5,7,7.5,8.25,9.75]);return E('Order total',`You buy ${qt} portions of ${it} at ${D}${pr} each. The sales tax is ${tx}%. Store the price, the quantity and a constant ~TAX_RATE~ in variables. Then print the subtotal, the tax and the total, each with 2 decimal places.`,P`
+price = ${pr}
+quantity = ${qt}
+TAX_RATE = ${tx/100}
+
+subtotal = price * quantity
+tax = subtotal * TAX_RATE
+total = subtotal + tax
+
+print(f"Subtotal: {subtotal:.2f}")
+print(f"Tax: {tax:.2f}")
+print(f"Total: {total:.2f}")`,{l:'Core',h:'f"{value:.2f}" rounds a number to 2 decimal places when it is printed.'})},
+()=>{const big=ri(2,99),x=ri(1,20),y=ri(1,20),z=ri(1,20);return E('Big numbers and multiple assignment',`1) Store ${big} billion in a variable using underscores to group the digits, then print it. 2) Assign ${x}, ${y} and ${z} to ~x~, ~y~ and ~z~ in a single line and print their sum. 3) Swap ~x~ and ~y~ in one line and print both.`,P`
+big_number = ${big}_000_000_000
+print(big_number)
+
+x, y, z = ${x}, ${y}, ${z}
+print(x + y + z)
+
+x, y = y, x
+print(x, y)`,{l:'Core'})},
+()=>{const a=ri(16,45),y=ri(2,15);return E('Converting types',`A form gives you an age as text: "${a}". Convert it to an integer and work out the age in ${y} years. Print it with an f-string. Then print "You are ${a} years old." by joining strings with ~+~ and ~str()~.`,P`
+age_text = "${a}"
+age = int(age_text)
+future_age = age + ${y}
+print(f"In ${y} years you will be {future_age}.")
+print("You are " + str(age) + " years old.")`,{l:'Core'})},
+]},
+{id:'c3',n:3,name:'Introducing lists',g:[
+()=>{const ns=sm(NAMES,4);return E('Greetings',`Make a list called ~friends~ containing ${ns.map(T).join(', ')} (lowercase). Using index positions only (no loops yet), print a personal greeting to each friend, with their name in title case.`,P`
+friends = ${L(ns)}
+${ns.map((_, i)=>`print(f"Hi {friends[${i}].title()}, hope you're well!")`).join('\n')}`,{l:'Warm-up'})},
+()=>{const g=sm(NAMES,7),i=ri(0,2);return E('Changing the guest list',`You invite ${T(g[0])}, ${T(g[1])} and ${T(g[2])} to dinner. Steps: 1) Print the list. 2) ${T(g[i])} can't come, so replace them with ${T(g[3])}. 3) You find a bigger table: insert ${T(g[4])} at the start, ${T(g[5])} at index 2, and add ${T(g[6])} at the end. 4) The table won't arrive in time: use ~pop()~ to remove guests until only two remain, apologizing to each one. 5) Tell the last two they're still invited, then empty the list with ~del~ and print it.`,P`
+guests = ${L(g.slice(0,3))}
+print(guests)
+
+cant_come = guests[${i}]
+print(f"{cant_come.title()} can't make it to dinner.")
+guests[${i}] = '${g[3]}'
+print(guests)
+
+print("Good news: I found a bigger dinner table!")
+guests.insert(0, '${g[4]}')
+guests.insert(2, '${g[5]}')
+guests.append('${g[6]}')
+print(guests)
+
+print("Bad news: the table won't arrive in time. Only two guests can come.")
+${Array(4).fill(`removed = guests.pop()
+print(f"Sorry {removed.title()}, I can't invite you this time.")`).join('\n')}
+
+print(f"{guests[0].title()}, you're still invited!")
+print(f"{guests[1].title()}, you're still invited!")
+
+del guests[0]
+del guests[0]
+print(guests)`,{l:'Stretch'})},
+()=>{const pl=sm(CITIES,5).map(c=>c[0]);return E('Seeing the world',`Store ${pl.map(T).join(', ')} in a list called ~places~ (not in alphabetical order). Print it. Print it sorted with ~sorted()~, then the original again. Print it reverse-sorted with ~sorted()~. Use ~reverse()~ twice, printing after each. Use ~sort()~ and then ~sort(reverse=True)~, printing after each. Finally print how many places are on the list with ~len()~.`,P`
+places = ${L(pl)}
+print(places)
+print(sorted(places))
+print(places)
+print(sorted(places, reverse=True))
+print(places)
+
+places.reverse()
+print(places)
+places.reverse()
+print(places)
+
+places.sort()
+print(places)
+places.sort(reverse=True)
+print(places)
+
+print(f"I want to visit {len(places)} places.")`,{l:'Core'})},
+()=>{const c=sm(CARS,4);return E('Your own list',`Make a list of car brands: ${c.join(', ')}. Use indexes to print "I would like to own a ___." for the first brand, the third brand, and the last brand (use ~-1~). Show the brand names in title case.`,P`
+cars = ${L(c)}
+print(f"I would like to own a {cars[0].title()}.")
+print(f"I would like to own a {cars[2].title()}.")
+print(f"I would like to own a {cars[-1].title()}.")`,{l:'Warm-up'})},
+()=>{const f=sm(FOODS,5),x=pk(f.slice(1));return E('Removing items',`Make a list of foods: ${f.join(', ')}. Use ~remove()~ to take out '${x}' by value, keeping it in a variable so you can print why you removed it. Then delete the first item with ~del~ and print the final list.`,P`
+foods = ${L(f)}
+print(foods)
+
+too_spicy = '${x}'
+foods.remove(too_spicy)
+print(f"I removed {too_spicy} because it was too spicy today.")
+
+del foods[0]
+print(foods)`,{l:'Core'})},
+()=>{const f=sm(FRUITS,4);return E('Fix the IndexError',`The starter code crashes with an IndexError. Run it, read the error, and fix it so that it prints the last fruit. It should keep working even if the list gets longer.`,P`
+fruits = ${L(f)}
+print(f"My last fruit is {fruits[-1]}.")`,{l:'Warm-up',st:P`
+fruits = ${L(f)}
+print(f"My last fruit is {fruits[4]}.")
+`})},
+()=>{const a=sm(ANIMALS,4);return E('Building a list',`Start with an empty list called ~pets~. Use ~append()~ to add ${a[0]}, ${a[1]} and ${a[2]}. Insert ${a[3]} at index 1. Then use ~pop()~ to remove the last item and print a message about it. Print the list after each change.`,P`
+pets = []
+pets.append('${a[0]}')
+pets.append('${a[1]}')
+pets.append('${a[2]}')
+print(pets)
+
+pets.insert(1, '${a[3]}')
+print(pets)
+
+last_pet = pets.pop()
+print(f"The last pet I added was a {last_pet}.")
+print(pets)`,{l:'Warm-up'})},
+]},
+{id:'c4',n:4,name:'Working with lists',g:[
+()=>{const f=sm(FOODS,3);return E('Loop through a list',`Store ${f.join(', ')} in a list. Use a ~for~ loop to print "I really like ___." for each food. After the loop (not inside it), print one sentence about how much you love food.`,P`
+foods = ${L(f)}
+for food in foods:
+    print(f"I really like {food}.")
+
+print("I really love food!")`,{l:'Warm-up'})},
+()=>{const a=ri(1,10),b=a+ri(5,15);return E(`Counting from ${a} to ${b}`,`Use a ~for~ loop with ~range()~ to print every number from ${a} to ${b}, including ${b}.`,P`
+for number in range(${a}, ${b + 1}):
+    print(number)`,{l:'Warm-up',h:'range(a, b) stops BEFORE b, so add 1 to include it.'})},
+()=>{const N=pk([100,1000,10000,1000000]);const Ns=String(N).replace(/\B(?=(\d{3})+(?!\d))/g,'_');return E('Summing a big range',`Make a list of the numbers from 1 to ${N.toLocaleString('en-US')} with ~list(range())~. Print the ~min()~, ~max()~ and ~sum()~ of the list.`,P`
+numbers = list(range(1, ${Ns} + 1))
+print(min(numbers))
+print(max(numbers))
+print(sum(numbers))`,{l:'Core'})},
+()=>{const k=ri(3,9),n=ri(8,12);return E(`Multiples of ${k}`,`Use the third argument of ~range()~ (the step) to make a list of the first ${n} multiples of ${k}. Then loop through the list and print each number.`,P`
+multiples = list(range(${k}, ${k * n} + 1, ${k}))
+for number in multiples:
+    print(number)`,{l:'Core'})},
+()=>{const n=ri(6,12),p=pk([2,3]);const w=p===2?'squares':'cubes';return E(`${T(w)} with a list comprehension`,`Use a list comprehension to build a list of the ${w} of the numbers 1 to ${n} (use ~**${p}~). Print the list, then print only the first three items with a slice.`,P`
+${w} = [value**${p} for value in range(1, ${n + 1})]
+print(${w})
+print(${w}[:3])`,{l:'Core'})},
+()=>{const f=sm(FOODS,ri(7,9)),m=Math.floor(f.length/2)-1;return E('Slices',`Make a list of ${f.length} foods: ${f.join(', ')}. Use slices to print: the first three items, three items from the middle (starting at index ${m}), and the last three items.`,P`
+foods = ${L(f)}
+print("The first three items are:", foods[:3])
+print("Three items from the middle are:", foods[${m}:${m + 3}])
+print("The last three items are:", foods[-3:])`,{l:'Core'})},
+()=>{const f=sm(FOODS,5);return E('Copying a list',`Make ~my_foods~ = [${f.slice(0,3).join(', ')}]. Make ~friend_foods~ a COPY of it using a full slice. Add ${f[3]} to your list and ${f[4]} to your friend's list. Loop through each list to show they are now different.`,P`
+my_foods = ${L(f.slice(0,3))}
+friend_foods = my_foods[:]
+
+my_foods.append('${f[3]}')
+friend_foods.append('${f[4]}')
+
+print("My favorite foods are:")
+for food in my_foods:
+    print(f"- {food}")
+
+print("\nMy friend's favorite foods are:")
+for food in friend_foods:
+    print(f"- {food}")`,{l:'Core',h:'friend_foods = my_foods would NOT copy. Both names would point to the same list.'})},
+()=>{const f=sm(FOODS,7);const tup=a=>'('+a.map(q).join(', ')+')';return E('Buffet tuple',`A restaurant serves five foods: ${f.slice(0,5).join(', ')}. Store them in a tuple and loop through it to print the menu. Try changing one item (keep that line as a comment, because it raises a TypeError). Then the menu changes: reassign the whole tuple with ${f[5]} and ${f[6]} in place of the first two items, and print the new menu.`,P`
+buffet = ${tup(f.slice(0,5))}
+print("Original menu:")
+for food in buffet:
+    print(f"- {food}")
+
+# buffet[0] = '${f[5]}'   # TypeError: tuples can't be changed
+
+buffet = ${tup([f[5],f[6],...f.slice(2,5)])}
+print("\nRevised menu:")
+for food in buffet:
+    print(f"- {food}")`,{l:'Core'})},
+()=>{const a=sm(ANIMALS,3);return E('Fix the indentation',`The starter code has an IndentationError. Fix it so that each pet gets its own message, and "Any of these animals would make a great pet!" prints once after the loop.`,P`
+animals = ${L(a)}
+for animal in animals:
+    print(f"A {animal} would make a great pet.")
+
+print("Any of these animals would make a great pet!")`,{l:'Warm-up',st:P`
+animals = ${L(a)}
+for animal in animals:
+print(f"A {animal} would make a great pet.")
+    print("Any of these animals would make a great pet!")
+`})},
+()=>{const n=ri(10,30);return E('Even squares',`Use one list comprehension with an ~if~ to make the squares of only the even numbers from 1 to ${n}. Print the list and how many items it has.`,P`
+even_squares = [x**2 for x in range(1, ${n + 1}) if x % 2 == 0]
+print(even_squares)
+print(len(even_squares))`,{l:'Stretch'})},
+]},
+{id:'c5',n:5,name:'if statements',g:[
+()=>{const c=pk(['green','yellow','red']);return E('Alien colors',`Make a variable ~alien_color~ = '${c}'. Use an if-elif-else chain to award points: green = 5 points, yellow = 10 points, red = 15 points. Print a message saying how many points the player earned. Then change the color and run it again.`,P`
+alien_color = '${c}'
+
+if alien_color == 'green':
+    print("You just earned 5 points!")
+elif alien_color == 'yellow':
+    print("You just earned 10 points!")
+else:
+    print("You just earned 15 points!")`,{l:'Warm-up'})},
+()=>{const a=ri(0,85);return E('Stages of life',`Set ~age = ${a}~. Use an if-elif-else chain to print the stage of life: under 2 baby, 2 to 3 toddler, 4 to 12 kid, 13 to 19 teenager, 20 to 64 adult, 65 or older elder.`,P`
+age = ${a}
+
+if age < 2:
+    print("You are a baby.")
+elif age < 4:
+    print("You are a toddler.")
+elif age < 13:
+    print("You are a kid.")
+elif age < 20:
+    print("You are a teenager.")
+elif age < 65:
+    print("You are an adult.")
+else:
+    print("You are an elder.")`,{l:'Warm-up'})},
+()=>{const all=sm(FRUITS,6),fav=all.slice(0,3),checks=sm(all,4);return E('Favorite fruit',`Make a list of your three favorite fruits: ${fav.join(', ')}. Write four separate (independent) ~if~ statements that check whether ${checks.join(', ')} are in the list. Print "You really like ___!" for each one that is.`,P`
+favorite_fruits = ${L(fav)}
+
+${checks.map(f=>`if '${f}' in favorite_fruits:
+    print("You really like ${f}!")`).join('\n')}`,{l:'Warm-up'})},
+()=>{const u=sm(NAMES,4);u.splice(ri(0,4),0,'admin');return E('Hello admin',`Make a list of usernames: ${u.join(', ')}. Loop through it. If the username is 'admin', print a special greeting asking if they want a status report. Otherwise thank the user for logging in again. Then empty the list and add an ~if~ check that prints "We need to find some users!" when the list is empty.`,P`
+usernames = ${L(u)}
+
+for username in usernames:
+    if username == 'admin':
+        print("Hello admin, would you like to see a status report?")
+    else:
+        print(f"Hello {username.title()}, thank you for logging in again.")
+
+usernames = []
+if usernames:
+    for username in usernames:
+        print(f"Hello {username}!")
+else:
+    print("We need to find some users!")`,{l:'Core'})},
+()=>{const pool=sm(NAMES,8),cur=pool.slice(0,5),nw=[T(cur[1]),pool[5],cur[3].toUpperCase(),pool[6],pool[7]];return E('Checking usernames',`~current_users~ = ${L(cur)}. ~new_users~ = ${L(nw)}. Loop through ~new_users~ and say whether each name is taken or available. The check must ignore upper/lower case, so 'Ana' counts as taken if 'ana' exists.`,P`
+current_users = ${L(cur)}
+new_users = ${L(nw)}
+
+current_lower = [user.lower() for user in current_users]
+
+for new_user in new_users:
+    if new_user.lower() in current_lower:
+        print(f"Sorry, {new_user} is taken. Please choose another username.")
+    else:
+        print(f"{new_user} is available.")`,{l:'Stretch'})},
+()=>{const n=ri(9,20);return E('Ordinal numbers',`Loop through the numbers 1 to ${n}. Use an if-elif-else chain to print each one with the right ending: 1st, 2nd, 3rd, and "th" for the rest.`,P`
+for number in range(1, ${n + 1}):
+    if number == 1:
+        print("1st")
+    elif number == 2:
+        print("2nd")
+    elif number == 3:
+        print("3rd")
+    else:
+        print(f"{number}th")`,{l:'Core'})},
+()=>{const s=ri(40,100);return E('Grade calculator',`Set ~score = ${s}~. Work out a letter grade: 90 or more A, 80 or more B, 70 or more C, 60 or more D, anything lower F. Store it in a variable ~grade~ and print "A score of ${s} earns a ___."`,P`
+score = ${s}
+
+if score >= 90:
+    grade = 'A'
+elif score >= 80:
+    grade = 'B'
+elif score >= 70:
+    grade = 'C'
+elif score >= 60:
+    grade = 'D'
+else:
+    grade = 'F'
+
+print(f"A score of {score} earns a {grade}.")`,{l:'Warm-up'})},
+()=>{const [a,b]=pk([[3,5],[2,7],[3,4],[4,6]]),n=ri(20,40);return E(`FizzBuzz (${a} and ${b})`,`Loop through 1 to ${n}. Print "FizzBuzz" if the number is divisible by both ${a} and ${b}, "Fizz" if only by ${a}, "Buzz" if only by ${b}, and otherwise the number itself. Use ~%~ and ~and~.`,P`
+for number in range(1, ${n + 1}):
+    if number % ${a} == 0 and number % ${b} == 0:
+        print("FizzBuzz")
+    elif number % ${a} == 0:
+        print("Fizz")
+    elif number % ${b} == 0:
+        print("Buzz")
+    else:
+        print(number)`,{l:'Stretch',h:'Check the "both" case first, or it will never be reached.'})},
+]},
+{id:'c6',n:6,name:'Dictionaries',g:[
+()=>{const f=pk(NAMES),l=pk(LAST),a=ri(18,70),c=pk(CITIES)[0];return E('Person',`Store information about a person in a dictionary: first name ${f}, last name ${l}, age ${a}, city ${c}. Print each piece of information on its own line, with labels.`,P`
+person = ${dict([['first_name',q(f)],['last_name',q(l)],['age',a],['city',q(c)]])}
+
+print(f"First name: {person['first_name'].title()}")
+print(f"Last name: {person['last_name'].title()}")
+print(f"Age: {person['age']}")
+print(f"City: {person['city'].title()}")`,{l:'Warm-up'})},
+()=>{const ns=sm(NAMES,4);const pr=ns.map(n=>[n,ri(1,99)]);return E('Favorite numbers',`Store the favorite numbers of four people in a dictionary: ${pr.map(([n,v])=>`${T(n)} ${v}`).join(', ')}. Loop through it with ~items()~ and print each person's name and number.`,P`
+favorite_numbers = ${dict(pr.map(([n,v])=>[n,v]))}
+
+for name, number in favorite_numbers.items():
+    print(f"{name.title()}'s favorite number is {number}.")`,{l:'Warm-up'})},
+()=>{const g=sm(GLOSS,5);return E('Glossary',`Make a dictionary of these 5 programming words and their meanings: ${g.map(x=>x[0]).join(', ')}. Loop through it and print each word in title case, followed by its meaning.`,P`
+glossary = ${dict(g.map(([k,v])=>[k,q(v)]))}
+
+for word, meaning in glossary.items():
+    print(f"{word.title()}: {meaning}")`,{l:'Core'})},
+()=>{const r=sm(RIVERS,3);return E('Rivers',`Make a dictionary of three rivers and a country each runs through: ${r.map(x=>`${x[0]} → ${x[1]}`).join(', ')}. Loop through it and print "The Nile runs through Egypt." for each. Then print only the river names (use ~keys()~), and only the countries (use ~values()~).`,P`
+rivers = ${dict(r.map(([k,v])=>[k,q(v)]))}
+
+for river, country in rivers.items():
+    print(f"The {river.title()} runs through {country.title()}.")
+
+print("\nRivers:")
+for river in rivers.keys():
+    print(river.title())
+
+print("\nCountries:")
+for country in rivers.values():
+    print(country.title())`,{l:'Core'})},
+()=>{const ns=sm(NAMES,7),took=ns.slice(0,4),poll=sm([...ns.slice(0,3),...ns.slice(4,7)],6);const fl=took.map(n=>[n,q(pk(LANGS))]);return E('Polling',`~favorite_languages~ holds answers from ${took.map(T).join(', ')}. Make a list of people who should take the poll: ${poll.map(T).join(', ')}. Loop through that list. Thank people who already answered, and invite everyone else to take the poll.`,P`
+favorite_languages = ${dict(fl)}
+
+poll_list = ${L(poll)}
+
+for name in poll_list:
+    if name in favorite_languages:
+        print(f"Thank you for responding, {name.title()}!")
+    else:
+        print(f"{name.title()}, please take our poll!")`,{l:'Core'})},
+()=>{const ps=sm(PETN,3).map(n=>[n,pk(ANIMALS),pk(NAMES)]);return E('Pets (a list of dictionaries)',`Make a dictionary for each of three pets, holding its name, the kind of animal and the owner's name: ${ps.map(p=>`${T(p[0])} (${p[1]}, owner ${T(p[2])})`).join('; ')}. Put the dictionaries in a list called ~pets~, then loop through the list and print everything about each pet.`,P`
+pets = [
+${ps.map(p=>`    {'name': ${q(p[0])}, 'animal': ${q(p[1])}, 'owner': ${q(p[2])}},`).join('\n')}
+]
+
+for pet in pets:
+    print(f"{pet['name'].title()} is a {pet['animal']} owned by {pet['owner'].title()}.")`,{l:'Core'})},
+()=>{const cs=sm(CITIES,3).map(([c,k])=>[c,k,ri(150,9500)*1000]);return E('Cities (nested dictionaries)',`Make a dictionary called ~cities~ with three cities as keys: ${cs.map(c=>T(c[0])).join(', ')}. Each value is another dictionary holding the country and a population (${cs.map(c=>c[2].toLocaleString('en-US')).join(', ')}). Loop through and print a sentence about each city, showing the population with commas.`,P`
+cities = {
+${cs.map(([c,k,p])=>`    ${q(c)}: {'country': ${q(k)}, 'population': ${p}},`).join('\n')}
+}
+
+for city, info in cities.items():
+    print(f"{city.title()} is in {info['country'].title()} and has about {info['population']:,} people.")`,{l:'Stretch'})},
+()=>{const w=['the','python','code','loop','list','is','fun','and','data','runs'];const s=Array.from({length:ri(12,18)},()=>pk(w)).join(' ');return E('Word counter',`Count how many times each word appears in this sentence: "${s}". Use a dictionary and ~get()~ with a default of 0. Print the words in alphabetical order, each with its count.`,P`
+sentence = "${s}"
+
+counts = {}
+for word in sentence.split():
+    counts[word] = counts.get(word, 0) + 1
+
+for word, count in sorted(counts.items()):
+    print(f"{word}: {count}")`,{l:'Stretch'})},
+()=>{const it=sm(FRUITS,6),stock=it.slice(0,4).map(f=>[f,ri(0,40)]),ask=sm([...it.slice(0,3),...it.slice(4)],4);return E('Stock check with get()',`A shop's stock is ${stock.map(([f,n])=>`${f} ${n}`).join(', ')}. Customers ask for ${ask.join(', ')}. Use ~get()~ so items that aren't in the dictionary show 0 instead of crashing.`,P`
+stock = ${dict(stock)}
+
+for item in ${L(ask)}:
+    print(f"{item}: {stock.get(item, 0)} in stock")`,{l:'Core'})},
+()=>{const ns=sm(NAMES,3);const fp=ns.map(n=>[n,sm(CITIES,ri(1,3)).map(c=>c[0])]);return E('Favorite places (lists in a dictionary)',`Make a dictionary where each key is a person and each value is a list of 1 to 3 favorite places: ${fp.map(([n,p])=>`${T(n)}: ${p.map(T).join(', ')}`).join('; ')}. Loop through it and print each person's name followed by their places.`,P`
+favorite_places = ${dict(fp.map(([n,p])=>[n,L(p)]))}
+
+for name, places in favorite_places.items():
+    print(f"\n{name.title()}'s favorite places are:")
+    for place in places:
+        print(f"- {place.title()}")`,{l:'Core'})},
+]},
+{id:'c7',n:7,name:'User input & while loops',g:[
+()=>{const c=pk(CARS);return E('Rental car',`Ask the user what kind of rental car they want with ~input()~, then print "Let me see if I can find you a ___." with the car in title case.`,P`
+car = input("What kind of rental car would you like? ")
+print(f"Let me see if I can find you a {car.title()}.")`,{l:'Warm-up',si:c})},
+()=>{const n=ri(2,14);return E('Restaurant seating',`Ask how many people are in the dinner group. Convert the answer to an int. If there are more than 8, say they'll have to wait for a table. Otherwise say their table is ready.`,P`
+party = int(input("How many people are in your dinner group? "))
+
+if party > 8:
+    print("I'm sorry, you'll have to wait for a table.")
+else:
+    print("Your table is ready.")`,{l:'Warm-up',si:String(n)})},
+()=>{const k=ri(3,10),v=pk([k*ri(2,9),k*ri(2,9)+ri(1,k-1)]);return E(`Multiples of ${k}`,`Ask the user for a number. Use the modulo operator ~%~ to report whether it is a multiple of ${k}.`,P`
+number = int(input("Enter a number: "))
+
+if number % ${k} == 0:
+    print(f"{number} is a multiple of ${k}.")
+else:
+    print(f"{number} is not a multiple of ${k}.")`,{l:'Warm-up',si:String(v)})},
+()=>{const t=sm(TOPS,3);return E('Pizza toppings',`Write a loop that keeps asking for pizza toppings until the user types 'quit'. For each topping, print that you'll add it to the pizza.`,P`
+prompt = "Enter a pizza topping (or 'quit' when you're finished): "
+
+while True:
+    topping = input(prompt)
+    if topping == 'quit':
+        break
+    print(f"I'll add {topping} to your pizza.")`,{l:'Core',si:[...t,'quit'].join('\n')})},
+()=>{const ag=Array.from({length:4},()=>ri(1,70));return E('Movie tickets',`A cinema charges by age: under 3 is free, 3 to 12 is ${D}10, over 12 is ${D}15. Keep asking for ages in a loop and print each ticket price. Stop when the user enters 'quit'.`,P`
+prompt = "How old are you? (enter 'quit' when finished) "
+
+while True:
+    age = input(prompt)
+    if age == 'quit':
+        break
+    age = int(age)
+    if age < 3:
+        print("Your ticket is free.")
+    elif age <= 12:
+        print("Your ticket costs ${D}10.")
+    else:
+        print("Your ticket costs ${D}15.")`,{l:'Core',si:[...ag,'quit'].join('\n')})},
+()=>{const s=sm(['tuna','veggie','chicken','egg','club','blt','falafel'],4);const orders=[s[0],'pastrami',s[1],'pastrami',s[2],s[3],'pastrami'];return E('Deli',`~sandwich_orders~ = ${L(orders)}. The deli has run out of pastrami: print that, then use a ~while~ loop to remove every 'pastrami'. Then use another ~while~ loop to make each sandwich: pop it from the orders, print "I made your ___ sandwich.", and move it into ~finished_sandwiches~. Finally print all finished sandwiches.`,P`
+sandwich_orders = ${L(orders)}
+finished_sandwiches = []
+
+print("The deli has run out of pastrami.")
+while 'pastrami' in sandwich_orders:
+    sandwich_orders.remove('pastrami')
+
+while sandwich_orders:
+    current = sandwich_orders.pop()
+    print(f"I made your {current} sandwich.")
+    finished_sandwiches.append(current)
+
+print("\nSandwiches made:")
+for sandwich in finished_sandwiches:
+    print(f"- {sandwich}")`,{l:'Stretch'})},
+()=>{const n=ri(5,12);return E('Countdown',`Use a ~while~ loop to count down from ${n} to 1, printing each number. Then print "Liftoff!"`,P`
+count = ${n}
+while count > 0:
+    print(count)
+    count -= 1
+print("Liftoff!")`,{l:'Warm-up'})},
+()=>{const n=ri(4,8);return E('Fix the infinite loop',`The starter code never stops. (If you run it, press Stop or wait for the time limit.) Fix it so it prints 1 to ${n} and then ends.`,P`
+x = 1
+while x <= ${n}:
+    print(x)
+    x += 1`,{l:'Warm-up',st:P`
+x = 1
+while x <= ${n}:
+    print(x)
+`})},
+()=>{const ps=sm(NAMES,2),pl=sm(CITIES,2).map(c=>c[0]);return E('Dream vacation poll',`Poll users about their dream vacation. In a loop, ask for their name and the place they'd most like to visit, and store the answers in a dictionary. After each person, ask whether someone else wants to respond (yes/no). At the end, print the results.`,P`
+responses = {}
+polling_active = True
+
+while polling_active:
+    name = input("What is your name? ")
+    place = input("If you could visit one place in the world, where would you go? ")
+    responses[name] = place
+
+    repeat = input("Would you like to let another person respond? (yes/no) ")
+    if repeat == 'no':
+        polling_active = False
+
+print("\n--- Poll Results ---")
+for name, place in responses.items():
+    print(f"{name.title()} would like to visit {place.title()}.")`,{l:'Stretch',si:[ps[0],pl[0],'yes',ps[1],pl[1],'no'].join('\n')})},
+()=>{const s=ri(1,50);let lo=1,hi=50;const gs=[];while(true){const g=Math.floor((lo+hi)/2);gs.push(g);if(g===s)break;if(g<s)lo=g+1;else hi=g-1}return E('Guess the number',`The secret number is ${s} (store it in ~secret~). In a loop, ask the user to guess a number between 1 and 50. Say "Too low!" or "Too high!" until they get it, then print how many tries it took.`,P`
+secret = ${s}
+attempts = 0
+
+while True:
+    guess = int(input("Guess a number between 1 and 50: "))
+    attempts += 1
+    if guess < secret:
+        print("Too low!")
+    elif guess > secret:
+        print("Too high!")
+    else:
+        print(f"You got it in {attempts} tries!")
+        break`,{l:'Core',si:gs.join('\n')})},
+()=>{const ns=Array.from({length:ri(3,6)},()=>ri(1,50));return E('Running total',`Keep asking for numbers until the user enters 0. Then print how many numbers they entered, the total, and the average (2 decimal places).`,P`
+total = 0
+count = 0
+
+while True:
+    number = int(input("Enter a number (0 to stop): "))
+    if number == 0:
+        break
+    total += number
+    count += 1
+
+print(f"You entered {count} numbers.")
+print(f"Total: {total}")
+if count > 0:
+    print(f"Average: {total / count:.2f}")`,{l:'Core',si:[...ns,0].join('\n')})},
+]},
+{id:'c8',n:8,name:'Functions',g:[
+()=>{const t=pk(['loops','lists','dictionaries','classes','functions','f-strings']);return E('Favorite topic',`Write a function ~favorite_topic(topic)~ that prints "One of my favorite Python topics is ___." Call it with '${t}'.`,P`
+def favorite_topic(topic):
+    """Print a message about a favorite Python topic."""
+    print(f"One of my favorite Python topics is {topic}.")
+
+favorite_topic('${t}')`,{l:'Warm-up'})},
+()=>{const m=pk(['Code. Sleep. Repeat.','Hello, World!','Ask me about loops','import this']);return E('Make a shirt',`Write ~make_shirt()~ that takes a size and a message, and prints a sentence about the shirt being made. Default the size to 'large' and the message to 'I love Python'. Call it three ways: with the defaults, as a medium shirt with the default message, and as a small shirt that says "${m}".`,P`
+def make_shirt(size='large', message='I love Python'):
+    """Summarize the shirt that is going to be made."""
+    print(f"Making a {size} shirt that says: \"{message}\"")
+
+make_shirt()
+make_shirt(size='medium')
+make_shirt('small', "${m}")`,{l:'Core'})},
+()=>{const def=pk([['ghana',['accra','kumasi']],['japan',['tokyo','kyoto']]]),o=pk(CITIES.filter(c=>c[1]!==def[0]));return E('Describe a city',`Write ~describe_city(city, country)~ that prints "___ is in ___." Give ~country~ a default value of '${def[0]}'. Call it for ${def[1].map(T).join(' and ')} (use the default) and for ${T(o[0])}, ${T(o[1])}.`,P`
+def describe_city(city, country='${def[0]}'):
+    """Say which country a city is in."""
+    print(f"{city.title()} is in {country.title()}.")
+
+describe_city('${def[1][0]}')
+describe_city('${def[1][1]}')
+describe_city('${o[0]}', '${o[1]}')`,{l:'Warm-up'})},
+()=>{const cs=sm(CITIES,3);return E('City, country',`Write ~city_country(city, country)~ that RETURNS a string like "${T(cs[0][0])}, ${T(cs[0][1])}". Call it for three pairs and print each result: ${cs.map(c=>c.join('/')).join(', ')}.`,P`
+def city_country(city, country):
+    """Return a string like 'Santiago, Chile'."""
+    return f"{city.title()}, {country.title()}"
+
+${cs.map(c=>`print(city_country('${c[0]}', '${c[1]}'))`).join('\n')}`,{l:'Warm-up'})},
+()=>{const b=sm(BANDS,3),a=sm(ALBUMS,3),n=ri(8,14);return E('Make an album',`Write ~make_album(artist, title, songs=None)~ that returns a dictionary describing an album. Only add a 'songs' key if a number of songs is given. Build three albums: ${b.map((x,i)=>`"${T(a[i])}" by ${T(x)}`).join(', ')}. Give the last one ${n} songs. Print each dictionary.`,P`
+def make_album(artist, title, songs=None):
+    """Build a dictionary describing a music album."""
+    album = {'artist': artist.title(), 'title': title.title()}
+    if songs:
+        album['songs'] = songs
+    return album
+
+${b.map((x,i)=>`print(make_album('${x}', '${a[i]}'${i===2?`, songs=${n}`:''}))`).join('\n')}`,{l:'Core'})},
+()=>{const m=sm(['See you at 6','Lunch tomorrow?','Running late, sorry','Happy birthday!','Meeting moved to 3pm','Call me back'],3);return E('Sending messages',`Make a list of short messages: ${m.map(x=>`"${x}"`).join(', ')}. Write ~send_messages(messages, sent_messages)~. It should pop each message, print it, and move it to ~sent_messages~. Pass a COPY of the list (~messages[:]~) so that the original list stays the same. Print both lists afterwards.`,P`
+def send_messages(messages, sent_messages):
+    """Print each message and move it to sent_messages."""
+    while messages:
+        current = messages.pop(0)
+        print(f"Sending: {current}")
+        sent_messages.append(current)
+
+messages = ${L(m)}
+sent_messages = []
+
+send_messages(messages[:], sent_messages)
+print("\nOriginal:", messages)
+print("Sent:", sent_messages)`,{l:'Core'})},
+()=>{const it=sm(['turkey','cheese','tomato','avocado','egg','lettuce','ham','hummus','cucumber'],6);return E('Sandwiches (*args)',`Write ~make_sandwich(*items)~ that prints a summary of the sandwich being ordered. Call it three times with different numbers of items: [${it[0]}], [${it[1]}, ${it[2]}] and [${it[3]}, ${it[4]}, ${it[5]}].`,P`
+def make_sandwich(*items):
+    """Summarize the sandwich being made."""
+    print("\nMaking a sandwich with:")
+    for item in items:
+        print(f"- {item}")
+
+make_sandwich('${it[0]}')
+make_sandwich('${it[1]}', '${it[2]}')
+make_sandwich('${it[3]}', '${it[4]}', '${it[5]}')`,{l:'Core'})},
+()=>{const f=pk(NAMES),l=pk(LAST),c=pk(CITIES)[0],fd=pk(FIELDS),h=pk(HOBBIES);return E('User profile (**kwargs)',`Write ~build_profile(first, last, **user_info)~ that returns a dictionary with everything it is given. Build a profile for ${T(f)} ${T(l)} with three keyword arguments: location='${c}', field='${fd}' and hobby='${h}'. Print it.`,P`
+def build_profile(first, last, **user_info):
+    """Build a dictionary with everything we know about a user."""
+    user_info['first_name'] = first
+    user_info['last_name'] = last
+    return user_info
+
+profile = build_profile('${f}', '${l}', location='${c}', field='${fd}', hobby='${h}')
+print(profile)`,{l:'Core'})},
+()=>{const [mk,md]=pk([['subaru','outback'],['toyota','corolla'],['honda','civic'],['ford','ranger'],['kia','soul']]),col=pk(['blue','red','silver','black','white']);return E('Cars (**kwargs)',`Write ~make_car(manufacturer, model, **car_info)~ that returns a dictionary. Call it as ~make_car('${mk}', '${md}', color='${col}', tow_package=True)~ and print the result.`,P`
+def make_car(manufacturer, model, **car_info):
+    """Build a dictionary describing a car."""
+    car_info['manufacturer'] = manufacturer
+    car_info['model'] = model
+    return car_info
+
+car = make_car('${mk}', '${md}', color='${col}', tow_package=True)
+print(car)`,{l:'Warm-up'})},
+()=>{const v=ri(0,4);
+if(v===0){const n=ri(5,12);return E('Factorial function',`Write ~factorial(n)~ that returns n! (1 × 2 × … × n) using a loop. Remember that 0! is 1. Print ~factorial(0)~, ~factorial(5)~ and ~factorial(${n})~.`,P`
+def factorial(n):
+    """Return n! using a loop."""
+    result = 1
+    for number in range(2, n + 1):
+        result *= number
+    return result
+
+print(factorial(0))
+print(factorial(5))
+print(factorial(${n}))`,{l:'Stretch'})}
+if(v===1){const n=ri(30,90);return E('Prime checker',`Write ~is_prime(n)~ that returns True if n is prime. (Numbers below 2 are not prime. Test divisors from 2 up to the square root of n.) Use it to print every prime from 1 to ${n}.`,P`
+def is_prime(n):
+    """Return True if n is a prime number."""
+    if n < 2:
+        return False
+    for divisor in range(2, int(n ** 0.5) + 1):
+        if n % divisor == 0:
+            return False
+    return True
+
+primes = [n for n in range(1, ${n + 1}) if is_prime(n)]
+print(primes)`,{l:'Stretch'})}
+if(v===2){const s=pk(['Programming in Python is a lot of fun','Practice every day to get better','Data centers need careful cooling','Every expert was once a beginner']);return E('Count the vowels',`Write ~count_vowels(text)~ that returns how many vowels (a, e, i, o, u, upper or lower case) a string has. Test it on "${s}".`,P`
+def count_vowels(text):
+    """Return the number of vowels in text."""
+    count = 0
+    for letter in text.lower():
+        if letter in 'aeiou':
+            count += 1
+    return count
+
+print(count_vowels("${s}"))`,{l:'Core'})}
+if(v===3){const ts=Array.from({length:4},()=>ri(-10,40));return E('Temperature converter',`Write ~c_to_f(celsius)~ that returns the temperature in Fahrenheit (F = C × 9/5 + 32). Loop through [${ts.join(', ')}] and print each one, with the Fahrenheit value to 1 decimal place.`,P`
+def c_to_f(celsius):
+    """Convert Celsius to Fahrenheit."""
+    return celsius * 9 / 5 + 32
+
+for temp in [${ts.join(', ')}]:
+    print(f"{temp}°C = {c_to_f(temp):.1f}°F")`,{l:'Warm-up'})}
+const ns=Array.from({length:ri(4,7)},()=>ri(50,100));return E('Average function',`Write ~average(numbers)~ that returns the average of a list. Make it return 0 for an empty list instead of crashing. Print the average of [${ns.join(', ')}] to 2 decimal places, and the average of [].`,P`
+def average(numbers):
+    """Return the average of a list of numbers."""
+    if not numbers:
+        return 0
+    return sum(numbers) / len(numbers)
+
+print(f"{average([${ns.join(', ')}]):.2f}")
+print(average([]))`,{l:'Core'})},
+]},
+{id:'c9',n:9,name:'Classes',g:[
+()=>{const r=pk(REST),c=pk(CUIS),a=ri(10,200),b=ri(5,90);return E('Restaurant',`Make a class ~Restaurant~ with the attributes ~name~, ~cuisine_type~ and ~number_served~ (which starts at 0). Add methods ~describe_restaurant()~, ~open_restaurant()~, ~set_number_served()~ and ~increment_number_served()~. Create '${r}' serving ${c}, call both describe methods, set the number served to ${a}, then increase it by ${b}. Print the number served after each change.`,P`
+class Restaurant:
+    """A simple model of a restaurant."""
+
+    def __init__(self, name, cuisine_type):
+        self.name = name
+        self.cuisine_type = cuisine_type
+        self.number_served = 0
+
+    def describe_restaurant(self):
+        print(f"{self.name.title()} serves {self.cuisine_type}.")
+
+    def open_restaurant(self):
+        print(f"{self.name.title()} is now open!")
+
+    def set_number_served(self, number):
+        self.number_served = number
+
+    def increment_number_served(self, additional):
+        self.number_served += additional
+
+
+restaurant = Restaurant('${r}', '${c}')
+restaurant.describe_restaurant()
+restaurant.open_restaurant()
+print(f"Customers served: {restaurant.number_served}")
+
+restaurant.set_number_served(${a})
+print(f"Customers served: {restaurant.number_served}")
+
+restaurant.increment_number_served(${b})
+print(f"Customers served: {restaurant.number_served}")`,{l:'Core'})},
+()=>{const f=pk(NAMES),l=pk(LAST),c=pk(CITIES)[0],k=ri(2,6);return E('Login attempts',`Make a class ~User~ with ~first_name~, ~last_name~, ~location~ and ~login_attempts~ (starting at 0). Add ~describe_user()~, ~greet_user()~, ~increment_login_attempts()~ and ~reset_login_attempts()~. Create ${T(f)} ${T(l)} from ${T(c)}. Increase the login attempts ${k} times and print the count. Then reset it and print it again.`,P`
+class User:
+    """A simple model of a user."""
+
+    def __init__(self, first_name, last_name, location):
+        self.first_name = first_name
+        self.last_name = last_name
+        self.location = location
+        self.login_attempts = 0
+
+    def describe_user(self):
+        print(f"{self.first_name.title()} {self.last_name.title()} lives in {self.location.title()}.")
+
+    def greet_user(self):
+        print(f"Welcome back, {self.first_name.title()}!")
+
+    def increment_login_attempts(self):
+        self.login_attempts += 1
+
+    def reset_login_attempts(self):
+        self.login_attempts = 0
+
+
+user = User('${f}', '${l}', '${c}')
+user.describe_user()
+user.greet_user()
+
+for _ in range(${k}):
+    user.increment_login_attempts()
+print(f"Login attempts: {user.login_attempts}")
+
+user.reset_login_attempts()
+print(f"Login attempts: {user.login_attempts}")`,{l:'Core'})},
+()=>{const s=pk(['the frozen spoon','polar treats','sweet cone','chill corner']),fl=sm(FLAV,4);return E('Ice cream stand (inheritance)',`Write a short ~Restaurant~ class with ~name~, ~cuisine_type~ and ~describe_restaurant()~. Then write ~IceCreamStand~, which inherits from ~Restaurant~. It should add a ~flavors~ list and a ~show_flavors()~ method. Create '${s}', give it the flavors ${fl.join(', ')}, and call both methods.`,P`
+class Restaurant:
+    """A simple model of a restaurant."""
+
+    def __init__(self, name, cuisine_type):
+        self.name = name
+        self.cuisine_type = cuisine_type
+
+    def describe_restaurant(self):
+        print(f"{self.name.title()} serves {self.cuisine_type}.")
+
+
+class IceCreamStand(Restaurant):
+    """A restaurant that specializes in ice cream."""
+
+    def __init__(self, name, cuisine_type='ice cream'):
+        super().__init__(name, cuisine_type)
+        self.flavors = []
+
+    def show_flavors(self):
+        print("We have the following flavors:")
+        for flavor in self.flavors:
+            print(f"- {flavor.title()}")
+
+
+stand = IceCreamStand('${s}')
+stand.flavors = ${L(fl)}
+stand.describe_restaurant()
+stand.show_flavors()`,{l:'Core'})},
+()=>{const f=pk(NAMES),l=pk(LAST),pv=sm(['can add post','can delete post','can ban user','can reset passwords','can edit settings'],3);return E('Admin with Privileges (composition)',`Make a ~User~ class (with first and last name, and ~describe_user()~). Make a separate ~Privileges~ class that holds a list of privileges and has a ~show_privileges()~ method. Make ~Admin~ inherit from ~User~ and store a ~Privileges~ instance as an attribute. Create admin ${T(f)} ${T(l)} with the privileges ${pv.join(', ')}, and show them.`,P`
+class User:
+    """A simple model of a user."""
+
+    def __init__(self, first_name, last_name):
+        self.first_name = first_name
+        self.last_name = last_name
+
+    def describe_user(self):
+        print(f"User: {self.first_name.title()} {self.last_name.title()}")
+
+
+class Privileges:
+    """Store and show an admin's privileges."""
+
+    def __init__(self, privileges=None):
+        self.privileges = privileges or []
+
+    def show_privileges(self):
+        print("Privileges:")
+        for privilege in self.privileges:
+            print(f"- {privilege}")
+
+
+class Admin(User):
+    """A user with administrative privileges."""
+
+    def __init__(self, first_name, last_name):
+        super().__init__(first_name, last_name)
+        self.privileges = Privileges()
+
+
+admin = Admin('${f}', '${l}')
+admin.describe_user()
+admin.privileges.privileges = ${L(pv)}
+admin.privileges.show_privileges()`,{l:'Stretch'})},
+()=>{const s=pk([6,10,12,20]),n=ri(6,12);return E(`A ${s}-sided die`,`Make a class ~Die~ with a ~sides~ attribute (default 6) and a ~roll_die()~ method that returns a random number from 1 to ~sides~ (use ~randint~ from the ~random~ module). Make a ${s}-sided die, roll it ${n} times, and print the results as a list.`,P`
+from random import randint
+
+class Die:
+    """A single die."""
+
+    def __init__(self, sides=6):
+        self.sides = sides
+
+    def roll_die(self):
+        return randint(1, self.sides)
+
+
+die = Die(${s})
+results = [die.roll_die() for _ in range(${n})]
+print(f"${n} rolls of a ${s}-sided die: {results}")`,{l:'Core'})},
+()=>{const o=pk(NAMES),b=ri(50,500),d=ri(20,300),w1=ri(10,100),w2=b+d+ri(50,400);return E('Bank account',`Make a class ~BankAccount~ with an ~owner~ and a ~balance~ (default 0). Add ~deposit(amount)~, plus ~withdraw(amount)~, which refuses to withdraw more than the balance. Each method prints the new balance. Start ${T(o)}'s account with ${D}${b}. Deposit ${D}${d}, withdraw ${D}${w1}, then try to withdraw ${D}${w2}.`,P`
+class BankAccount:
+    """A simple bank account."""
+
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+        print(f"Deposited ${D}{amount:.2f}. Balance: ${D}{self.balance:.2f}")
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            print(f"Can't withdraw ${D}{amount:.2f}. Balance is only ${D}{self.balance:.2f}")
+        else:
+            self.balance -= amount
+            print(f"Withdrew ${D}{amount:.2f}. Balance: ${D}{self.balance:.2f}")
+
+
+account = BankAccount('${o}', ${b})
+account.deposit(${d})
+account.withdraw(${w1})
+account.withdraw(${w2})`,{l:'Core'})},
+()=>{const [mk,md]=pk([['nissan','leaf'],['tesla','model 3'],['kia','ev6'],['chevrolet','bolt']]),y=ri(2020,2026);return E('Battery upgrade',`Write a ~Car~ class (make, model, year, and ~get_descriptive_name()~). Write a ~Battery~ class with ~battery_size~ (default 40), ~get_range()~ (40 kWh gives 150 miles, 65 kWh gives 225 miles) and ~upgrade_battery()~ (sets the size to 65). Write ~ElectricCar(Car)~, which holds a ~Battery~. For a ${y} ${T(mk)} ${T(md)}: print the range, upgrade the battery, and print the range again.`,P`
+class Car:
+    """A simple model of a car."""
+
+    def __init__(self, make, model, year):
+        self.make = make
+        self.model = model
+        self.year = year
+
+    def get_descriptive_name(self):
+        return f"{self.year} {self.make.title()} {self.model.title()}"
+
+
+class Battery:
+    """A battery for an electric car."""
+
+    def __init__(self, battery_size=40):
+        self.battery_size = battery_size
+
+    def get_range(self):
+        if self.battery_size == 40:
+            car_range = 150
+        else:
+            car_range = 225
+        print(f"This car can go about {car_range} miles on a full charge.")
+
+    def upgrade_battery(self):
+        if self.battery_size != 65:
+            self.battery_size = 65
+            print("Upgraded the battery to 65 kWh.")
+
+
+class ElectricCar(Car):
+    """An electric car."""
+
+    def __init__(self, make, model, year):
+        super().__init__(make, model, year)
+        self.battery = Battery()
+
+
+car = ElectricCar('${mk}', '${md}', ${y})
+print(car.get_descriptive_name())
+car.battery.get_range()
+car.battery.upgrade_battery()
+car.battery.get_range()`,{l:'Stretch'})},
+()=>{const nums=Array.from({length:10},(_,i)=>i+1),let_=sm(['a','b','c','d','e','f','g'],5);const pool=[...nums,...let_];const tick=sm(pool,4);const lit=v=>typeof v==='number'?v:q(v);return E('Lottery analysis',`Make a tuple of 10 numbers and 5 letters: (${pool.join(', ')}). Your ticket is [${tick.join(', ')}]. Write a function that draws 4 different random items from the pool with ~choice()~, and another that checks whether your ticket matches the draw (order doesn't matter). Loop until you win, then print how many draws it took.`,P`
+from random import choice
+
+pool = (${pool.map(lit).join(', ')})
+my_ticket = [${tick.map(lit).join(', ')}]
+
+def get_winning_ticket(pool):
+    """Draw 4 different items from the pool."""
+    ticket = []
+    while len(ticket) < 4:
+        pulled = choice(pool)
+        if pulled not in ticket:
+            ticket.append(pulled)
+    return ticket
+
+def check_ticket(played, winning):
+    """Return True if every item played is in the winning ticket."""
+    for item in played:
+        if item not in winning:
+            return False
+    return True
+
+attempts = 0
+while True:
+    attempts += 1
+    winning = get_winning_ticket(pool)
+    if check_ticket(my_ticket, winning):
+        break
+
+print(f"Your ticket {my_ticket} won after {attempts:,} draws!")`,{l:'Stretch'})},
+]},
+{id:'c10',n:10,name:'Files & exceptions',g:[
+()=>{const ls=sm(['In Python you can store data in lists.','In Python you can write reusable functions.','In Python you can loop through dictionaries.','In Python you can read and write files.','In Python you can build classes.','In Python you can handle errors with try and except.'],3),lg=pk(['C','JavaScript','Rust','Go','Java']);return E('Learning Python file',`Use ~pathlib.Path~ to write these three lines to learning_python.txt: ${ls.map(x=>`"${x}"`).join(' ')} Read the file back and print it. Then loop through ~splitlines()~ and print each line with "Python" replaced by "${lg}".`,P`
+from pathlib import Path
+
+path = Path('learning_python.txt')
+path.write_text("${ls.join('\\n')}\n")
+
+contents = path.read_text()
+print(contents)
+
+for line in contents.splitlines():
+    print(line.replace('Python', '${lg}'))`,{l:'Core'})},
+()=>{const g=sm(NAMES,4);return E('Guest book',`Write each guest's name (${g.map(T).join(', ')}) on its own line in guest_book.txt. Build the text in a loop, then write it with ~write_text()~. Read the file back and print it.`,P`
+from pathlib import Path
+
+guests = ${L(g.map(T))}
+
+contents = ""
+for guest in guests:
+    contents += f"{guest}\n"
+
+path = Path('guest_book.txt')
+path.write_text(contents)
+print(path.read_text())`,{l:'Warm-up'})},
+()=>{const a=ri(2,40),b=ri(2,40);return E('Addition calculator',`Keep asking for two numbers and print their sum. Use try-except-else to catch a ValueError when someone types a word, print a friendly message, and keep going. Quit when either answer is 'q'.`,P`
+print("Enter two numbers to add them. Enter 'q' to quit.")
+
+while True:
+    first = input("\nFirst number: ")
+    if first == 'q':
+        break
+    second = input("Second number: ")
+    if second == 'q':
+        break
+    try:
+        answer = int(first) + int(second)
+    except ValueError:
+        print("Please enter whole numbers only.")
+    else:
+        print(f"{first} + {second} = {answer}")`,{l:'Core',si:[a,b,'seven',b,a+b,a,'q'].join('\n')})},
+()=>{const c=sm(PETN,3);return E('Cats and dogs',`Create cats.txt with three cat names (${c.map(T).join(', ')}). Make sure dogs.txt does NOT exist (the starter line deletes it). Loop through both filenames. Print each file's contents, and catch FileNotFoundError with a friendly message. Bonus: change the except block to ~pass~ so it fails silently.`,P`
+from pathlib import Path
+
+Path('dogs.txt').unlink(missing_ok=True)   # make sure dogs.txt is missing
+Path('cats.txt').write_text("${c.map(T).join('\\n')}\n")
+
+for filename in ['cats.txt', 'dogs.txt']:
+    path = Path(filename)
+    try:
+        contents = path.read_text()
+    except FileNotFoundError:
+        print(f"Sorry, the file {filename} does not exist.")
+    else:
+        print(f"\nReading {filename}:")
+        print(contents)`,{l:'Core',st:P`
+from pathlib import Path
+
+Path('dogs.txt').unlink(missing_ok=True)   # make sure dogs.txt is missing
+# Write your solution below
+`})},
+()=>{const w=['the','then','there','other','python','data','loop','and','is','a','file','together','theory'];const t=Array.from({length:ri(25,40)},()=>pk(w)).join(' ')+'.';return E('Common words',`Write this text to sample.txt: "${t}" Read it back. Compare three counts: ~.count('the')~, which also matches words like "then" and "other"; ~.count('the ')~; and a count that splits the text into words first. Explain to yourself why the numbers differ.`,P`
+from pathlib import Path
+
+path = Path('sample.txt')
+path.write_text("${t}")
+
+contents = path.read_text().lower()
+print(f"'the' appears {contents.count('the')} times (including inside other words).")
+print(f"'the ' appears {contents.count('the ')} times (with a space after it).")
+
+words = contents.replace('.', '').split()
+print(f"'the' appears {words.count('the')} times as a whole word.")`,{l:'Stretch'})},
+()=>{const n=ri(1,99);return E('Favorite number (JSON)',`Ask the user for their favorite number and save it to favorite_number.json with ~json.dumps()~. Then read the file back with ~json.loads()~ and print "I know your favorite number! It's ___."`,P`
+from pathlib import Path
+import json
+
+path = Path('favorite_number.json')
+
+number = int(input("What's your favorite number? "))
+path.write_text(json.dumps(number))
+
+stored = json.loads(path.read_text())
+print(f"I know your favorite number! It's {stored}.")`,{l:'Core',si:String(n)})},
+()=>{const n=T(pk(NAMES));return E('Remember me',`Write a program with three functions: ~get_stored_username(path)~, ~get_new_username(path)~ and ~greet_user()~. If username.json exists, welcome the user back. Otherwise ask for their name, save it, and say you'll remember them. Run it twice: the second run should greet them by name.`,P`
+from pathlib import Path
+import json
+
+def get_stored_username(path):
+    """Get the stored username if available."""
+    if path.exists():
+        return json.loads(path.read_text())
+    return None
+
+def get_new_username(path):
+    """Prompt for a new username and save it."""
+    username = input("What is your name? ")
+    path.write_text(json.dumps(username))
+    return username
+
+def greet_user():
+    """Greet the user by name."""
+    path = Path('username.json')
+    username = get_stored_username(path)
+    if username:
+        print(f"Welcome back, {username}!")
+    else:
+        username = get_new_username(path)
+        print(f"We'll remember you when you come back, {username}!")
+
+greet_user()`,{l:'Stretch',si:n})},
+()=>{const pr=Array.from({length:5},()=>[ri(1,100),pk([0,ri(1,12),ri(1,12)])]);if(!pr.some(p=>p[1]===0))pr[ri(0,4)][1]=0;return E('Safe division',`Loop through these pairs: ${pr.map(p=>`(${p[0]}, ${p[1]})`).join(', ')}. Divide the first number by the second. Catch ZeroDivisionError and print a message instead of crashing. Print the results to 2 decimal places.`,P`
+pairs = [${pr.map(p=>`(${p[0]}, ${p[1]})`).join(', ')}]
+
+for a, b in pairs:
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print(f"Can't divide {a} by zero!")
+    else:
+        print(f"{a} / {b} = {result:.2f}")`,{l:'Warm-up'})},
+]},
+{id:'c11',n:11,name:'Testing your code',g:[
+()=>{const [c,k]=pk(CITIES),p=ri(100,9000)*1000;return E('Test city, country',`Write ~get_city_country(city, country, population=None)~ that returns "${T(c)}, ${T(k)}", or "${T(c)}, ${T(k)} - population ${p}" when a population is given. Write two test functions that use ~assert~, run them, and print "All tests passed!" (In a real project, save the tests in test_cities.py and run ~pytest~.)`,P`
+def get_city_country(city, country, population=None):
+    """Return a neatly formatted 'City, Country' string."""
+    text = f"{city.title()}, {country.title()}"
+    if population:
+        text += f" - population {population}"
+    return text
+
+def test_city_country():
+    assert get_city_country('${c}', '${k}') == '${T(c)}, ${T(k)}'
+
+def test_city_country_population():
+    result = get_city_country('${c}', '${k}', ${p})
+    assert result == '${T(c)}, ${T(k)} - population ${p}'
+
+test_city_country()
+test_city_country_population()
+print("All tests passed!")`,{l:'Core'})},
+()=>{const f=pk(NAMES),l=pk(LAST),s=ri(40,120)*1000,r=ri(2,20)*1000;return E('Test an Employee',`Write a class ~Employee~ with first name, last name and annual salary. Its ~give_raise()~ method adds ${D}5,000 by default but accepts other amounts. Write ~test_give_default_raise()~ and ~test_give_custom_raise()~ (custom raise: ${D}${r.toLocaleString('en-US')}) for ${T(f)} ${T(l)}, who earns ${D}${s.toLocaleString('en-US')}. Run them.`,P`
+class Employee:
+    """A simple employee."""
+
+    def __init__(self, first, last, salary):
+        self.first = first
+        self.last = last
+        self.salary = salary
+
+    def give_raise(self, amount=5000):
+        self.salary += amount
+
+
+def test_give_default_raise():
+    employee = Employee('${f}', '${l}', ${s})
+    employee.give_raise()
+    assert employee.salary == ${s + 5000}
+
+def test_give_custom_raise():
+    employee = Employee('${f}', '${l}', ${s})
+    employee.give_raise(${r})
+    assert employee.salary == ${s + r}
+
+test_give_default_raise()
+test_give_custom_raise()
+print("All tests passed!")`,{l:'Core'})},
+()=>{const f=pk(NAMES),m=pk(NAMES),l=pk(LAST);return E('Test a name formatter',`Write ~get_formatted_name(first, last, middle='')~ that returns the full name in title case. Write one test for '${f}' '${l}' and one test that includes the middle name '${m}'.`,P`
+def get_formatted_name(first, last, middle=''):
+    """Return a neatly formatted full name."""
+    if middle:
+        full_name = f"{first} {middle} {last}"
+    else:
+        full_name = f"{first} {last}"
+    return full_name.title()
+
+def test_first_last_name():
+    assert get_formatted_name('${f}', '${l}') == '${T(f)} ${T(l)}'
+
+def test_first_last_middle_name():
+    assert get_formatted_name('${f}', '${l}', '${m}') == '${T(f)} ${T(m)} ${T(l)}'
+
+test_first_last_name()
+test_first_last_middle_name()
+print("All tests passed!")`,{l:'Warm-up'})},
+()=>{const n=ri(3,5),avg=ri(10,60);const ns=Array.from({length:n-1},()=>avg+ri(-8,8));ns.push(avg*n-ns.reduce((a,b)=>a+b,0));return E('Let the test find the bug',`The starter code has a bug that the test catches. Run it, see the AssertionError, and fix ~average()~ (don't change the test!).`,P`
+def average(numbers):
+    """Return the average of a list of numbers."""
+    return sum(numbers) / len(numbers)
+
+def test_average():
+    assert average([${ns.join(', ')}]) == ${avg}
+
+test_average()
+print("Test passed!")`,{l:'Warm-up',st:P`
+def average(numbers):
+    """Return the average of a list of numbers."""
+    return sum(numbers) / 2
+
+def test_average():
+    assert average([${ns.join(', ')}]) == ${avg}
+
+test_average()
+print("Test passed!")
+`})},
+()=>{const ls=sm(['English','Twi','Spanish','French','Mandarin','Hindi','Swahili','Arabic'],4);return E('Test a survey class',`Write ~AnonymousSurvey~ with a question, a ~responses~ list, ~store_response()~ and ~show_results()~. Write one test that stores a single response ('${ls[0]}'), and another that stores three (${ls.slice(1).join(', ')}) and checks they were all saved.`,P`
+class AnonymousSurvey:
+    """Collect anonymous answers to a survey question."""
+
+    def __init__(self, question):
+        self.question = question
+        self.responses = []
+
+    def store_response(self, new_response):
+        self.responses.append(new_response)
+
+    def show_results(self):
+        print("Survey results:")
+        for response in self.responses:
+            print(f"- {response}")
+
+
+def test_store_single_response():
+    survey = AnonymousSurvey("What language did you first learn to speak?")
+    survey.store_response('${ls[0]}')
+    assert '${ls[0]}' in survey.responses
+
+def test_store_three_responses():
+    survey = AnonymousSurvey("What language did you first learn to speak?")
+    answers = ${L(ls.slice(1))}
+    for answer in answers:
+        survey.store_response(answer)
+    for answer in answers:
+        assert answer in survey.responses
+
+test_store_single_response()
+test_store_three_responses()
+print("All tests passed!")`,{l:'Core'})},
+]},
+];
+
+/* ---------- projects ---------- */
+const PJ=[
+{name:'Number guessing game',g:()=>{const hi=pk([20,50,100]),mx=Math.ceil(Math.log2(hi))+1;const gs=sm(Array.from({length:hi},(_,i)=>i+1),mx);return{t:`Number guessing game (1–${hi})`,p:`Build a guessing game. The computer picks a secret number from 1 to ${hi}, and the player has ${mx} tries to find it.`,steps:['Import ~random~ and pick the secret with ~random.randint()~.',`Write ~play(low, high, max_tries)~ that loops at most ${mx} times.`,'Read each guess with ~input()~. Use try-except to handle text that is not a number (it still costs a try).','Print "Too low." or "Too high.". When the guess is right, print the number of tries and return True.','After the loop, reveal the secret number.'],chap:'Ch 2–8',s:P`
+import random
+
+def play(low, high, max_tries):
+    """Play one round of the guessing game."""
+    secret = random.randint(low, high)
+    print(f"I'm thinking of a number between {low} and {high}.")
+    print(f"You have {max_tries} tries.")
+
+    for attempt in range(1, max_tries + 1):
+        try:
+            guess = int(input(f"Guess #{attempt}: "))
+        except ValueError:
+            print("That's not a whole number. That costs you a try!")
+            continue
+
+        if guess < secret:
+            print("Too low.")
+        elif guess > secret:
+            print("Too high.")
+        else:
+            print(f"Correct! You got it in {attempt} tries.")
+            return True
+
+    print(f"Out of tries. The number was {secret}.")
+    return False
+
+play(1, ${hi}, ${mx})`,si:gs.join('\n'),note:'Put your guesses in the Program input box, one per line.'}}},
+{name:'To-do list manager',g:()=>{const ts=sm(['Read chapter 7','Practice dictionaries','Buy groceries','Email professor','Water the plants','Push code to GitHub'],3);return{t:'To-do list manager',p:'Build a command-line to-do app that saves your tasks to a JSON file, so they are still there the next time you run it.',steps:['Write ~load_tasks()~ and ~save_tasks()~ using ~pathlib~ and ~json~. Each task is a dictionary with ~title~ and ~done~.','Write ~show_tasks(tasks)~ that numbers each task and marks finished ones with [x].','In ~main()~, loop over commands: ~add <task>~, ~done <number>~, ~remove <number>~, ~list~ and ~quit~.','Catch bad numbers (ValueError and IndexError) with a friendly message.','Save after every command.'],chap:'Ch 6–10',s:P`
+from pathlib import Path
+import json
+
+PATH = Path('todo.json')
+
+def load_tasks():
+    if PATH.exists():
+        return json.loads(PATH.read_text())
+    return []
+
+def save_tasks(tasks):
+    PATH.write_text(json.dumps(tasks))
+
+def show_tasks(tasks):
+    if not tasks:
+        print("No tasks yet.")
+    for number, task in enumerate(tasks, start=1):
+        mark = 'x' if task['done'] else ' '
+        print(f"{number}. [{mark}] {task['title']}")
+
+def main():
+    tasks = load_tasks()
+    print("Commands: add <task>, done <number>, remove <number>, list, quit")
+    while True:
+        command = input("> ").strip()
+        if command == 'quit':
+            break
+        elif command == 'list':
+            show_tasks(tasks)
+        elif command.startswith('add '):
+            tasks.append({'title': command[4:], 'done': False})
+            print("Added.")
+        elif command.startswith('done ') or command.startswith('remove '):
+            action, _, number = command.partition(' ')
+            try:
+                index = int(number) - 1
+                if index < 0:
+                    raise IndexError
+                task = tasks[index]
+            except (ValueError, IndexError):
+                print("No task with that number.")
+                continue
+            if action == 'done':
+                task['done'] = True
+                print(f"Marked '{task['title']}' as done.")
+            else:
+                tasks.pop(index)
+                print(f"Removed '{task['title']}'.")
+        else:
+            print("Unknown command.")
+        save_tasks(tasks)
+
+main()`,si:[`add ${ts[0]}`,`add ${ts[1]}`,`add ${ts[2]}`,'list','done 2','remove 1','list','quit'].join('\n'),note:'todo.json is kept between runs, so tasks from earlier runs will show up too.'}}},
+{name:'Gradebook',g:()=>{const ns=sm(NAMES,ri(4,6));const gb=ns.map(n=>[n,Array.from({length:4},()=>ri(52,100))]);return{t:'Gradebook report',p:`Build a gradebook for ${ns.length} students. Each student has four test scores. Print a neat report table, the class average and the top student.`,steps:['Store the scores in a dictionary of lists: student name → scores.','Write ~average(scores)~ and ~letter(avg)~ (A is 90+, B 80+, C 70+, D 60+, otherwise F).','Print a table with aligned columns using f-string formatting like ~{name:<10}~ and ~{avg:>8.1f}~.','Work out the class average and the student with the highest average.'],chap:'Ch 4–8',s:P`
+gradebook = ${dict(gb.map(([n,s])=>[n,'['+s.join(', ')+']']))}
+
+def average(scores):
+    return sum(scores) / len(scores)
+
+def letter(avg):
+    if avg >= 90:
+        return 'A'
+    elif avg >= 80:
+        return 'B'
+    elif avg >= 70:
+        return 'C'
+    elif avg >= 60:
+        return 'D'
+    return 'F'
+
+print(f"{'Student':<10}{'Average':>8}  Grade")
+print("-" * 25)
+
+best_name = None
+best_avg = -1
+all_averages = []
+
+for name, scores in gradebook.items():
+    avg = average(scores)
+    all_averages.append(avg)
+    print(f"{name.title():<10}{avg:>8.1f}  {letter(avg)}")
+    if avg > best_avg:
+        best_name, best_avg = name, avg
+
+print("-" * 25)
+print(f"Class average: {average(all_averages):.1f}")
+print(f"Top student: {best_name.title()} ({best_avg:.1f})")`}}},
+{name:'Hangman',g:()=>{const w=pk(['python','variable','function','dictionary','exception','iterate','boolean','module','string','integer','compiler']);const u=[...new Set(w)];const wrong=sm([...'qzxjkvwy'].filter(c=>!w.includes(c)),3);const gs=sm([...u,...wrong],u.length+3);return{t:'Hangman',p:'Build a word-guessing game. The player guesses letters one at a time and has 6 lives.',steps:['Store the secret word, a ~set~ of guessed letters and ~lives = 6~.','In a ~while lives > 0~ loop, show the word with blanks: ~_ y t _ o n~.','If there are no blanks left, the player wins: ~break~.','Check that the guess is a single letter you haven\'t tried. A wrong guess costs a life.','Use the loop\'s ~else~ block to show the losing message.'],chap:'Ch 4–7',s:P`
+word = '${w}'
+guessed = set()
+lives = 6
+
+while lives > 0:
+    display = ' '.join(letter if letter in guessed else '_' for letter in word)
+    print(f"\n{display}   lives: {lives}")
+    if '_' not in display:
+        print("You win!")
+        break
+
+    guess = input("Guess a letter: ").lower().strip()
+    if len(guess) != 1 or not guess.isalpha():
+        print("Please enter one letter.")
+        continue
+    if guess in guessed:
+        print("You already tried that letter.")
+        continue
+
+    guessed.add(guess)
+    if guess not in word:
+        lives -= 1
+        print(f"No '{guess}' in the word.")
+else:
+    print(f"\nOut of lives! The word was {word}.")`,si:gs.join('\n'),note:'Hint: change the word to a random.choice() from a list to make it replayable.'}}},
+{name:'Contact book',g:()=>{const ns=sm(NAMES,4),rm=ns[ri(0,3)],sq=ns[ri(0,3)].slice(0,2);return{t:'Contact book (classes + JSON)',p:'Build a contact book from two classes. Contacts can be added, searched, removed and saved to a file.',steps:['Write a ~Contact~ class with name, phone and email, and a ~__str__~ method.','Write ~ContactBook~ that stores contacts in a dictionary keyed by name.','Add ~add()~, ~find(text)~ (partial match), ~remove(name)~ and ~save(path)~ / ~load(path)~ using JSON.',`Add ${ns.length} contacts, search for "${sq}", remove ${T(rm)}, save, then load into a new book to prove it worked.`],chap:'Ch 9–10',s:P`
+from pathlib import Path
+import json
+
+class Contact:
+    def __init__(self, name, phone, email):
+        self.name = name
+        self.phone = phone
+        self.email = email
+
+    def __str__(self):
+        return f"{self.name.title()}: {self.phone}, {self.email}"
+
+
+class ContactBook:
+    def __init__(self):
+        self.contacts = {}
+
+    def add(self, contact):
+        self.contacts[contact.name] = contact
+
+    def find(self, text):
+        return [c for c in self.contacts.values() if text.lower() in c.name]
+
+    def remove(self, name):
+        return self.contacts.pop(name, None)
+
+    def save(self, path):
+        data = [vars(c) for c in self.contacts.values()]
+        path.write_text(json.dumps(data, indent=2))
+
+    def load(self, path):
+        for item in json.loads(path.read_text()):
+            self.add(Contact(**item))
+
+
+book = ContactBook()
+${ns.map((n,i)=>`book.add(Contact('${n}', '555-01${String(10+i*7).padStart(2,'0')}', '${n}@example.com'))`).join('\n')}
+
+print("Search results for '${sq}':")
+for contact in book.find('${sq}'):
+    print(f"  {contact}")
+
+book.remove('${rm}')
+path = Path('contacts.json')
+book.save(path)
+
+new_book = ContactBook()
+new_book.load(path)
+print(f"\nLoaded {len(new_book.contacts)} contacts:")
+for contact in new_book.contacts.values():
+    print(f"  {contact}")`}}},
+{name:'Bank system',g:()=>{const a=pk(NAMES),b=pk(NAMES.filter(x=>x!==a)),r=pk([2,3,4,5]),d=ri(100,900),t=ri(50,300);return{t:'Bank system (inheritance)',p:`Model a small bank: ordinary accounts and savings accounts that earn ${r}% interest. Every account keeps a transaction history.`,steps:['Write ~Account~ with owner, balance and a ~history~ list. Give it ~deposit()~ and ~withdraw()~ methods that check their inputs.','Write ~SavingsAccount(Account)~ that adds a ~rate~ and an ~add_interest()~ method.','Write a ~transfer(source, target, amount)~ function that only deposits if the withdrawal succeeded.','Write ~statement()~ to print the history and the final balance.'],chap:'Ch 8–9',s:P`
+class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+        self.history = []
+
+    def deposit(self, amount):
+        if amount <= 0:
+            print("Deposit must be positive.")
+            return False
+        self.balance += amount
+        self.history.append(('deposit', amount))
+        return True
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            print(f"Insufficient funds for {self.owner.title()}: balance is ${D}{self.balance:.2f}")
+            return False
+        self.balance -= amount
+        self.history.append(('withdraw', amount))
+        return True
+
+    def statement(self):
+        print(f"\nStatement for {self.owner.title()}")
+        for kind, amount in self.history:
+            print(f"  {kind:<9}${D}{amount:>9.2f}")
+        print(f"  {'balance':<9}${D}{self.balance:>9.2f}")
+
+
+class SavingsAccount(Account):
+    def __init__(self, owner, balance=0, rate=${r / 100}):
+        super().__init__(owner, balance)
+        self.rate = rate
+
+    def add_interest(self):
+        interest = self.balance * self.rate
+        self.deposit(interest)
+
+
+def transfer(source, target, amount):
+    if source.withdraw(amount):
+        target.deposit(amount)
+        print(f"Moved ${D}{amount:.2f} from {source.owner.title()} to {target.owner.title()}.")
+
+
+checking = Account('${a}')
+savings = SavingsAccount('${b}')
+
+checking.deposit(${d})
+transfer(checking, savings, ${t})
+transfer(checking, savings, ${d * 3})
+savings.add_interest()
+
+checking.statement()
+savings.statement()`}}},
+{name:'Shopping receipt',g:()=>{const it=sm(FOODS,5).map(f=>[f,(ri(199,1599)/100)]);const cart=sm(it,3).map(([f])=>[f,ri(1,4)]);const tx=pk([6,7,8.25]),th=pk([30,40,50]);return{t:'Shopping cart & receipt',p:`Build a checkout that prints a neat receipt. Add ${tx}% tax, and give 10% off any order of ${D}${th} or more.`,steps:['Store a price list (item → price) and a cart (item → quantity) in dictionaries.','Loop through the cart and print aligned lines: item, quantity and line total.','Add up the subtotal. Apply the discount if it qualifies, then add tax.','Format all money to 2 decimal places, lined up on the right.'],chap:'Ch 2–6',s:P`
+prices = ${dict(it.map(([f,p])=>[f,p.toFixed(2)]))}
+
+cart = ${dict(cart)}
+
+TAX_RATE = ${tx / 100}
+DISCOUNT_THRESHOLD = ${th}
+
+print(f"{'Item':<16}{'Qty':>4}{'Total':>10}")
+print("-" * 30)
+
+subtotal = 0
+for item, quantity in cart.items():
+    line_total = prices[item] * quantity
+    subtotal += line_total
+    print(f"{item.title():<16}{quantity:>4}{line_total:>10.2f}")
+
+print("-" * 30)
+print(f"{'Subtotal':<20}{subtotal:>10.2f}")
+
+discount = 0
+if subtotal >= DISCOUNT_THRESHOLD:
+    discount = subtotal * 0.10
+    print(f"{'Discount (10%)':<20}{-discount:>10.2f}")
+
+tax = (subtotal - discount) * TAX_RATE
+total = subtotal - discount + tax
+print(f"{'Tax':<20}{tax:>10.2f}")
+print(f"{'TOTAL':<20}{total:>10.2f}")`}}},
+{name:'Text analyzer',g:()=>{const S=['Python is easy to read.','Data is everywhere and data tells a story.','A good loop saves time.','Functions make code easier to reuse.','Practice makes progress, not perfection.','Read the error message before you panic.','Small programs grow into big projects.','Every list has an index and every index starts at zero.'];const txt=sm(S,5).join(' ');return{t:'Text analyzer',p:'Write some text to a file, then analyze it: word count, unique words, the 5 most common words, the longest word and the average word length.',steps:['Write the text to story.txt, then read it back.','Lowercase it, split it into words, and remove punctuation with ~strip(\'.,!?\')~.','Count the words with a dictionary, then sort by count with ~sorted(..., key=..., reverse=True)~.','Find the longest word and the average word length.'],chap:'Ch 6–10',s:P`
+from pathlib import Path
+
+path = Path('story.txt')
+path.write_text("${txt}")
+
+text = path.read_text().lower()
+words = [word.strip('.,!?') for word in text.split()]
+
+counts = {}
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+
+print(f"Total words: {len(words)}")
+print(f"Unique words: {len(counts)}")
+
+print("\nTop 5 words:")
+top = sorted(counts.items(), key=lambda pair: pair[1], reverse=True)[:5]
+for word, count in top:
+    print(f"  {word:<12}{count}")
+
+longest = max(words, key=len)
+avg_len = sum(len(word) for word in words) / len(words)
+print(f"\nLongest word: {longest}")
+print(f"Average word length: {avg_len:.2f}")`}}},
+{name:'Rock, paper, scissors',g:()=>{const r=ri(3,6);const mv=Array.from({length:r},()=>pk(['rock','paper','scissors']));return{t:`Rock, paper, scissors (best of ${r})`,p:`Play ${r} rounds against the computer and keep score.`,steps:['Store the moves in a list, and the rules in a dictionary: move → the move it beats.','Loop for each round. Read the player\'s move and skip invalid ones.','Pick the computer\'s move with ~random.choice()~ and decide the winner.','Keep score in a dictionary and print the final result.'],chap:'Ch 5–7',s:P`
+import random
+
+choices = ['rock', 'paper', 'scissors']
+beats = {'rock': 'scissors', 'paper': 'rock', 'scissors': 'paper'}
+score = {'you': 0, 'computer': 0, 'ties': 0}
+rounds = ${r}
+
+for round_number in range(1, rounds + 1):
+    move = input(f"Round {round_number} - rock, paper or scissors? ").lower().strip()
+    if move not in choices:
+        print("Invalid move, round skipped.")
+        continue
+
+    computer = random.choice(choices)
+    print(f"Computer chose {computer}.")
+
+    if move == computer:
+        print("Tie!")
+        score['ties'] += 1
+    elif beats[move] == computer:
+        print("You win this round!")
+        score['you'] += 1
+    else:
+        print("Computer wins this round.")
+        score['computer'] += 1
+
+print(f"\nFinal score - you: {score['you']}, computer: {score['computer']}, ties: {score['ties']}")`,si:mv.join('\n')}}},
+{name:'Alien Invasion logic',g:()=>{const W=pk([1000,1200,1400]),H=pk([700,800]),sp=pk([1.5,2,3]),fr=ri(100,300),fl=ri(50,200);return{t:'Alien Invasion: game logic (Ch 12–14)',p:`The book builds Alien Invasion with pygame. Here you build the game's logic without graphics: settings, ship movement inside a ${W}×${H} screen, fleet size and lives.`,steps:['Write ~Settings~ with the screen size, the ship speed (${sp}), the alien size and ~ship_limit = 3~.','Write ~Ship~ with ~moving_right~ / ~moving_left~ flags, and an ~update()~ method that keeps the ship on screen.',`Simulate holding right for ${fr} frames, then left for ${fl} frames. Print the ship's x position.`,'Write ~fleet_size()~ using the book\'s spacing rules (one alien width of space between aliens) and print the rows and columns.','Write ~GameStats~ with ~ship_hit()~. Simulate being hit until the game ends.'],chap:'Part II',s:P`
+class Settings:
+    def __init__(self):
+        self.screen_width = ${W}
+        self.screen_height = ${H}
+        self.ship_speed = ${sp}
+        self.ship_limit = 3
+        self.alien_width = 60
+        self.alien_height = 58
+
+
+class Ship:
+    def __init__(self, settings):
+        self.settings = settings
+        self.width = 60
+        self.height = 48
+        self.x = (settings.screen_width - self.width) / 2
+        self.moving_right = False
+        self.moving_left = False
+
+    def update(self):
+        if self.moving_right and self.x + self.width < self.settings.screen_width:
+            self.x += self.settings.ship_speed
+        if self.moving_left and self.x > 0:
+            self.x -= self.settings.ship_speed
+
+
+def fleet_size(settings, ship_height):
+    available_x = settings.screen_width - 2 * settings.alien_width
+    columns = available_x // (2 * settings.alien_width)
+    available_y = settings.screen_height - 3 * settings.alien_height - ship_height
+    rows = available_y // (2 * settings.alien_height)
+    return int(columns), int(rows)
+
+
+class GameStats:
+    def __init__(self, settings):
+        self.ships_left = settings.ship_limit
+        self.game_active = True
+
+    def ship_hit(self):
+        self.ships_left -= 1
+        print(f"Ship hit! Ships left: {self.ships_left}")
+        if self.ships_left <= 0:
+            self.game_active = False
+            print("Game over.")
+
+
+settings = Settings()
+ship = Ship(settings)
+print(f"Ship starts at x = {ship.x}")
+
+ship.moving_right = True
+for _ in range(${fr}):
+    ship.update()
+ship.moving_right = False
+print(f"After moving right: x = {ship.x}")
+
+ship.moving_left = True
+for _ in range(${fl}):
+    ship.update()
+ship.moving_left = False
+print(f"After moving left: x = {ship.x}")
+
+columns, rows = fleet_size(settings, ship.height)
+print(f"Fleet: {rows} rows x {columns} aliens = {rows * columns} aliens")
+
+stats = GameStats(settings)
+while stats.game_active:
+    stats.ship_hit()`,note:'To build the full game on your computer, run pip install pygame and follow chapters 12–14.'}}},
+{name:'Random walk & dice',g:()=>{const n=pk([1000,5000,10000]),s1=6,s2=pk([6,8,10]),rolls=pk([1000,5000]);return{t:'Random walk & dice (Ch 15)',p:`Simulate a ${n.toLocaleString('en-US')}-step random walk and ${rolls.toLocaleString('en-US')} rolls of a D${s1} and a D${s2}. The book plots these with Matplotlib and Plotly. Here you show the results as text.`,steps:['Write ~RandomWalk~ with ~fill_walk()~. Each step picks a direction (1 or -1) and a distance (0–4) for both x and y, and skips steps that go nowhere.','Print the end point and the farthest distance from the start.','Write a ~Die~ class, roll both dice many times, and count how often each sum appears.','Draw a text bar chart with ~#~ characters, scaled so the longest bar is 40 characters.'],chap:'Part II',s:P`
+from random import choice, randint
+
+class RandomWalk:
+    def __init__(self, num_points=5000):
+        self.num_points = num_points
+        self.x_values = [0]
+        self.y_values = [0]
+
+    def get_step(self):
+        direction = choice([1, -1])
+        distance = choice([0, 1, 2, 3, 4])
+        return direction * distance
+
+    def fill_walk(self):
+        while len(self.x_values) < self.num_points:
+            x_step = self.get_step()
+            y_step = self.get_step()
+            if x_step == 0 and y_step == 0:
+                continue
+            self.x_values.append(self.x_values[-1] + x_step)
+            self.y_values.append(self.y_values[-1] + y_step)
+
+
+rw = RandomWalk(${n})
+rw.fill_walk()
+print(f"End point: ({rw.x_values[-1]}, {rw.y_values[-1]})")
+
+farthest = 0
+for x, y in zip(rw.x_values, rw.y_values):
+    distance = (x ** 2 + y ** 2) ** 0.5
+    if distance > farthest:
+        farthest = distance
+print(f"Farthest from start: {farthest:.1f}")
+
+
+class Die:
+    def __init__(self, num_sides=6):
+        self.num_sides = num_sides
+
+    def roll(self):
+        return randint(1, self.num_sides)
+
+
+die_1 = Die(${s1})
+die_2 = Die(${s2})
+results = [die_1.roll() + die_2.roll() for _ in range(${rolls})]
+
+max_result = die_1.num_sides + die_2.num_sides
+frequencies = [results.count(value) for value in range(2, max_result + 1)]
+biggest = max(frequencies)
+
+print(f"\nRolling D${s1} + D${s2} ${rolls} times:")
+for value, freq in zip(range(2, max_result + 1), frequencies):
+    bar = '#' * round(freq / biggest * 40)
+    print(f"{value:>3} {freq:>5} {bar}")`,note:'For the real charts, run pip install matplotlib plotly on your computer.'}}},
+{name:'Weather data (CSV)',g:()=>{const city=T(pk(CITIES)[0]);let base=ri(70,88);const rows=[];for(let d=1;d<=14;d++){base+=ri(-4,4);const hi=base,lo=hi-ri(10,20);rows.push(`2026-07-${String(d).padStart(2,'0')},${d===ri(3,12)?'':hi},${lo}`)}if(!rows.some(r=>r.split(',')[1]===''))rows[6]=rows[6].replace(/^([^,]+),[^,]+,/,'$1,,');return{t:`Weather data: ${city} (Ch 16)`,p:'Read two weeks of weather data stored as CSV. One row has a missing value. Find the hottest day, the coldest night and the average high.',steps:['Use ~csv.reader()~ on the text\'s lines and read the header row with ~next()~.','Convert each date with ~datetime.strptime(date, \'%Y-%m-%d\')~.','Wrap ~int()~ in try-except ValueError so the row with missing data is reported and skipped.','Work out the max high, the min low and the average high.'],chap:'Part II',s:P`
+import csv
+from datetime import datetime
+
+data = """date,high,low
+${rows.join('\n')}"""
+
+reader = csv.reader(data.splitlines())
+header_row = next(reader)
+print(header_row)
+
+dates, highs, lows = [], [], []
+for row in reader:
+    current_date = datetime.strptime(row[0], '%Y-%m-%d')
+    try:
+        high = int(row[1])
+        low = int(row[2])
+    except ValueError:
+        print(f"Missing data for {current_date:%b %d}")
+    else:
+        dates.append(current_date)
+        highs.append(high)
+        lows.append(low)
+
+hottest = max(highs)
+coldest = min(lows)
+print(f"Hottest day: {dates[highs.index(hottest)]:%b %d} at {hottest}°F")
+print(f"Coldest night: {dates[lows.index(coldest)]:%b %d} at {coldest}°F")
+print(f"Average high: {sum(highs) / len(highs):.1f}°F")`,note:'In the book you read a real CSV file with path.read_text() and plot it with Matplotlib.'}}},
+{name:'API data (JSON)',g:()=>{const pre=['fast','tiny','deep','smart','py','auto','data','open'],suf=['api','learn','plot','flow','scraper','bot','kit','lab'];const items=Array.from({length:8},()=>({name:pk(pre)+'-'+pk(suf)+ri(1,99),owner:{login:pk(NAMES)+ri(1,999)},stargazers_count:ri(500,90000),description:pk(['A tool for working with data','Machine learning made simple','Web framework for building APIs','Charts and plots for Python','Automation scripts for everyday tasks'])}));const total=ri(5,20)*100000;return{t:'API data processing (Ch 17)',p:'Process a JSON response shaped like GitHub\'s repository search API. Print a summary and the 5 most-starred repositories.',steps:['Parse the JSON text with ~json.loads()~ into a dictionary.','Print ~total_count~ and how many repositories were returned.','Sort ~items~ by ~stargazers_count~ (highest first).','For the top 5, print the name, owner, stars (with commas) and description.'],chap:'Part II',s:P`
+import json
+
+raw = '''${JSON.stringify({total_count:total,items},null,2)}'''
+
+response_dict = json.loads(raw)
+print(f"Total repositories: {response_dict['total_count']:,}")
+
+repo_dicts = response_dict['items']
+print(f"Repositories returned: {len(repo_dicts)}")
+
+repo_dicts = sorted(repo_dicts, key=lambda repo: repo['stargazers_count'], reverse=True)
+
+print("\nTop 5 by stars:")
+for repo in repo_dicts[:5]:
+    print(f"\n{repo['name']} by {repo['owner']['login']}")
+    print(f"  Stars: {repo['stargazers_count']:,}")
+    print(f"  {repo['description']}")`,note:'The real version gets live data with requests.get("https://api.github.com/search/repositories?q=language:python+sort:stars").'}}},
+{name:'Learning Log models',g:()=>{const u=sm(NAMES,2);const tps=[['Chess',u[0]],['Rock Climbing',u[0]],['Data Center Cooling',u[1]],['Sourdough Baking',u[1]]];const me=pk(u);const longE='Today I learned that the opening phase of the game is mostly about controlling the center and developing pieces quickly.';return{t:'Learning Log models (Ch 18–20)',p:'The book builds Learning Log with Django. Here you model its data with plain classes: topics owned by users, entries with dates, and only showing a user their own topics.',steps:['Write ~Topic~ (text, owner, date_added, entries) with a ~__str__~ method.','Write ~Entry~ (topic, text, date_added). It adds itself to ~topic.entries~, and its ~__str__~ cuts text to 50 characters plus "...".',`Make 4 topics for two users, add entries, then show only ${T(me)}'s topics, like Django's ~filter(owner=request.user)~.`,'Print each topic with its entries, newest first.'],chap:'Part II',s:P`
+from datetime import datetime, timedelta
+
+class Topic:
+    def __init__(self, text, owner):
+        self.text = text
+        self.owner = owner
+        self.date_added = datetime.now()
+        self.entries = []
+
+    def __str__(self):
+        return self.text
+
+
+class Entry:
+    def __init__(self, topic, text, date_added=None):
+        self.topic = topic
+        self.text = text
+        self.date_added = date_added or datetime.now()
+        topic.entries.append(self)
+
+    def __str__(self):
+        if len(self.text) > 50:
+            return f"{self.text[:50]}..."
+        return self.text
+
+
+topics = [
+${tps.map(([t,o])=>`    Topic('${t}', '${o}'),`).join('\n')}
+]
+
+now = datetime.now()
+Entry(topics[0], "${longE}", now - timedelta(days=2))
+Entry(topics[0], "Castling early keeps the king safe.", now)
+Entry(topics[2], "Direct-to-chip cooling moves heat with liquid cold plates.", now - timedelta(days=1))
+Entry(topics[3], "A starter needs feeding every day.", now)
+
+current_user = '${me}'
+my_topics = [topic for topic in topics if topic.owner == current_user]
+
+print(f"Topics for {current_user.title()}:")
+for topic in my_topics:
+    print(f"\n{topic}")
+    entries = sorted(topic.entries, key=lambda e: e.date_added, reverse=True)
+    if not entries:
+        print("  (no entries yet)")
+    for entry in entries:
+        print(f"  {entry.date_added:%b %d} - {entry}")`,note:'For the real web app, run pip install django and follow chapters 18–20.'}}},
+];
+
+/* chapter each built-in project needs */
+[9,10,8,7,10,9,6,10,9,9,9,10,10,9].forEach((r,i)=>PJ[i].req=r);
+
+/* ---------- what each chapter teaches (for Claude-written exercises) ---------- */
+const CONC={2:'variables, string methods (title, upper, lower, strip, lstrip, rstrip, removeprefix, removesuffix), f-strings, integers, floats, arithmetic, underscores in numbers, multiple assignment, constants, comments',
+3:'lists, indexing (including negative indexes), changing items, append, insert, del, pop, remove, sort, sorted, reverse, len',
+4:'for loops, range(), min, max, sum, list comprehensions, slices, copying lists with [:], tuples',
+5:'comparisons (==, !=, <, >, <=, >=), and, or, in, not in, booleans, if, if-else, if-elif-else, checking whether a list is empty',
+6:'dictionaries, adding/changing/removing key-value pairs, get(), looping through items(), keys(), values(), sorted() keys, set() for unique values, nesting (lists of dictionaries, lists in dictionaries, dictionaries in dictionaries)',
+7:'input(), int(), the modulo operator, while loops, flags, break, continue, while loops with lists and dictionaries',
+8:'functions with def, docstrings, positional, keyword and default arguments, return values, passing lists and copies of lists, *args, **kwargs',
+9:'classes, __init__, attributes, methods, default attribute values, inheritance, super(), instances as attributes, the random module (randint, choice)',
+10:'pathlib Path, read_text(), write_text(), splitlines(), try-except-else, ZeroDivisionError, FileNotFoundError, ValueError, pass, json.dumps(), json.loads()',
+11:'testing functions and classes with plain assert-based test functions (pytest style) that are called at the end of the script'};
+const THEMES=['a school library','a football team','a small farm','a coffee shop','space exploration','a music playlist','a weather station','a bus route','a video game','a bakery','a phone shop','a wedding guest list','a gym','a market stall in Accra','a zoo','a recipe book','a movie night','a science lab','a car rental office','a bookshop','a hiking club','a data center cooling log','a family budget','a mobile money wallet','a pet clinic','a clothing store','a chess tournament','an airline check-in desk','a vegetable garden','a basketball league','a school timetable','a train station','a cinema snack bar','a charity fundraiser','a robot competition'];
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let mode='ex',topic='mix',ptopic='any',cur=null,num=0;const lastG={};
+let solved=store.get('ppl-solved',{});
+let src=store.get('ppl-src','ai'),upto=store.get('ppl-upto',6),sample;
+const sampleP=(async()=>{
+  let s=null;
+  try{if(window.claude&&window.claude.use)s=await window.claude.use('sample')}catch(e){}
+  if(!s&&/^https?:$/.test(location.protocol)){try{const r=await fetch('/api/health');const j=await r.json();if(j&&j.ai)s={server:true}}catch(e){}}
+  sample=s;renderSrc();return s})();
+
+function renderSrc(){
+  const off=sample===null,s=off?'bi':src;
+  $('s-ai').disabled=off;$('s-ai').setAttribute('aria-pressed',String(s==='ai'));$('s-bi').setAttribute('aria-pressed',String(s==='bi'));
+  $('srcnote').textContent=off?'Claude-written exercises aren\'t available here, so the built-in generator is on.':s==='ai'?`Each exercise is written fresh for you, uses only chapters 2–${upto} (or the chapter you pick), and has its solution test-run before you see it. It takes about 10–30 seconds.`:'Instant exercises from 99 built-in templates, with new names and numbers every time.';
+}
+function renderUpto(){$('upto').innerHTML=CH.map(c=>`<option value="${c.n}"${c.n===upto?' selected':''}>Chapter ${c.n}</option>`).join('')}
+function renderChips(){
+  const items=mode==='ex'?[['mix',`Mixed (Ch 2–${upto})`,0],...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`,c.n])]:[['any',src==='ai'?'New project':'Surprise me',0],...PJ.map((p,i)=>['p'+i,`${p.name} · Ch ${p.req}+`,p.req])];
+  const sel=mode==='ex'?topic:ptopic;
+  $('chips').innerHTML=items.map(([k,v,n])=>`<button class="chip${n>upto?' dim':''}" data-k="${k}" aria-pressed="${k===sel}"${n>upto?' title="Beyond the chapter you\'ve studied"':''}>${esc(v)}</button>`).join('');
+}
+function renderProg(){
+  const rows=[...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`]),['pj','Projects']];
+  $('prog').innerHTML=rows.map(([k,v])=>{const n=solved[k]||0;return `<div class="prow"><span>${esc(v)}</span><span class="bar" title="Goal: 10"><i style="width:${Math.min(100,n*10)}%"></i></span><b>${n}</b></div>`}).join('');
+  const tot=Object.values(solved).reduce((a,b)=>a+b,0);$('tally').textContent=`${tot} solved`;
+}
+const pickCh=()=>topic==='mix'?pk(CH.filter(c=>c.n<=upto)):CH.find(c=>c.id===topic);
+function builtIn(warn){
+  if(mode==='ex'){
+    const ch=pickCh();
+    let gi;do{gi=ri(0,ch.g.length-1)}while(ch.g.length>1&&gi===lastG[ch.id]);lastG[ch.id]=gi;
+    const e=ch.g[gi]();return {...e,key:ch.id,tag:`Ch ${ch.n} · ${ch.name}`,warn};
+  }
+  const fit=PJ.map((p,i)=>i).filter(i=>PJ[i].req<=upto);
+  const i=ptopic==='any'?(fit.length?pk(fit):ri(0,PJ.length-1)):+ptopic.slice(1);const e=PJ[i].g();
+  let w=warn;if(ptopic==='any'&&!fit.length)w=(w?w+' ':'')+`No built-in project fits chapters 2–${upto} yet, so this one goes a little further.`;
+  return {...e,key:'pj',tag:`Project · ${e.chap}`,l:'Project',warn:w};
+}
+async function generate(){
+  if(src==='ai'&&(mode==='ex'||ptopic==='any')){
+    const sp=await sampleP;
+    if(sp){
+      try{return await aiGen(sp)}
+      catch(err){
+        if(err&&err.code==='not_granted'){sample=null;renderSrc();return builtIn('Claude-written exercises weren\'t allowed, so here is a built-in one.')}
+        if(err&&err.code==='rate_limited')return builtIn(err.server&&err.message?`${err.message} Here is a built-in one for now.`:'Claude is busy right now, so here is a built-in one. Try again in a minute.');
+        return builtIn('Claude couldn\'t make a new one just now, so here is a built-in one.');
+      }
+    }
+  }
+  return builtIn();
+}
+function busy(msg){
+  $('meta').innerHTML='<span class="lv">New from Claude</span>';
+  $('title').innerHTML=`<span class="busy" aria-hidden="true"></span>${esc(msg)}`;
+  $('prompt').innerHTML='<p class="note">Every exercise is new. Its solution is test-run before you see it, so this takes 10–30 seconds.</p>';
+  $('sol').hidden=true;$('showsol').disabled=true;$('done').disabled=true;
+}
+function buildPrompt(isEx,ch,limit,key){
+  const allowed=CH.filter(c=>c.n<=limit).map(c=>`- Ch ${c.n} (${c.name}): ${CONC[c.n]}`).join('\n');
+  const later=CH.filter(c=>c.n>limit).map(c=>c.name).join(', ');
+  const bans=[];
+  if(limit<3)bans.push('no lists');if(limit<4)bans.push('no for loops and no range()');if(limit<5)bans.push('no if statements');if(limit<6)bans.push('no dictionaries and no sets');if(limit<7)bans.push('no input() and no while loops (put all data in variables)');if(limit<8)bans.push('no def, no lambda, no functions of your own');if(limit<9)bans.push('no classes and no import statements');else if(limit<10)bans.push('no try/except, no files, no json; the only import allowed is random');
+  const recent=(store.get('ppl-recent',{})[key]||[]).slice(-25);
+  const level=isEx?pk(['Warm-up','Core','Core','Stretch']):'Project';
+  const bug=isEx&&Math.random()<0.15;
+  return `You write one Python practice ${isEx?'exercise':'mini-project'} for a learner working through "Python Crash Course" (3rd edition) by Eric Matthes.
+
+${isEx?`Chapter: ${ch.n} (${ch.name}). Main skill to practice: ${pk(CONC[ch.n].split(', '))}. Level: ${level}.`:'Build a mini-project (40 to 120 lines of solution code) that combines several skills from the chapters below in one small, realistic program.'}
+Theme for the story and the data: ${pk(THEMES)}.
+
+The learner has ONLY studied these chapters, so use nothing else:
+${allowed}
+${later?`They have NOT studied: ${later}. Strict rules: ${bans.join('; ')}.`:''}
+Built-ins such as print, len, str, int, float, round, range, sorted, sum, min and max are fine within those limits.
+
+Requirements:
+- Plain, friendly English. Put the exact data values in the task so the learner can type them.
+- The code runs in Python 3.12 in a browser (Pyodide): standard library only, no network, no time.sleep, no infinite loops. It must finish in under a second and print its results.
+- If you use input(), "stdin" must hold one line per input() call, in order, and the program must stop after the last line.
+${bug?'- Make this a "fix the bug" task: "starter" is code with one or two realistic beginner bugs and "solution" is the fixed code. Describe the symptom in the prompt, not the fix.':'- "starter" must be an empty string.'}
+- The solution follows the book's style: snake_case names, f-strings, title() for names, 4-space indents, short comments only where they help.
+- ${isEx?'Keep the solution under 40 lines.':'Give 4 to 6 build steps in "steps".'}
+${recent.length?`- Make it clearly different from these earlier ones: ${recent.join('; ')}.`:''}
+
+Reply with only a JSON object with these keys:
+{"title": "short title", "level": "${level}", "prompt": "the task, 2 to 5 sentences, code names in backticks", ${isEx?'':'"steps": ["step", ...], '}"starter": "", "solution": "complete runnable code", "stdin": "", "hint": "one short sentence"}`;
+}
+function normalize(v,isEx){
+  if(!v||typeof v!=='object')throw new Error('bad');
+  const strip=s=>String(s||'').replace(/^\s*```(?:python)?\s*\n/,'').replace(/\n?```\s*$/,'');
+  const e={t:String(v.title||'').slice(0,90),p:String(v.prompt||''),s:strip(v.solution),st:strip(v.starter)||null,si:String(v.stdin||''),h:String(v.hint||''),l:isEx?(['Warm-up','Core','Stretch'].includes(v.level)?v.level:'Core'):'Project'};
+  if(!isEx&&Array.isArray(v.steps))e.steps=v.steps.map(String).slice(0,8);
+  if(!e.t||!e.p||e.s.trim().length<10)throw new Error('bad');
+  if(e.st&&!e.st.endsWith('\n'))e.st+='\n';
+  return e;
+}
+async function aiGen(sp){
+  const isEx=mode==='ex',ch=isEx?pickCh():null,key=isEx?ch.id:'pj',limit=isEx?ch.n:upto;
+  let lastErr;
+  for(let attempt=1;attempt<=2;attempt++){
+    busy(attempt===1?`Writing a new ${isEx?'exercise':'project'}…`:'The first draft failed its test run. Writing another…');
+    let e;
+    try{
+      let v;
+      if(sp.server){
+        const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:isEx?'ex':'pj',chapter:limit,limit,recent:(store.get('ppl-recent',{})[key]||[]).slice(-25)})});
+        const j=await r.json().catch(()=>({}));
+        if(r.status===429)throw {code:'rate_limited',server:true,message:String(j.error||'')};
+        if(!r.ok)throw new Error(String(j.error||'server error'));
+        v=j;
+      }else v=await sp.json(buildPrompt(isEx,ch,limit,key),{modelTier:'default'});
+      e=normalize(v,isEx);
+    }
+    catch(err){if(err&&(err.code==='not_granted'||err.code==='rate_limited'))throw err;lastErr=err;continue}
+    busy('Test-running the solution…');
+    const r=await runJob(e.s,lines(e.si),true);
+    if(!r.bad||r.loadFail){
+      const rec=store.get('ppl-recent',{});rec[key]=[...(rec[key]||[]),e.t].slice(-30);store.set('ppl-recent',rec);
+      return {...e,key,ai:true,tag:isEx?`Ch ${ch.n} · ${ch.name}`:`Project · uses Ch 2–${limit}`};
+    }
+  }
+  throw lastErr||new Error('check failed');
+}
+let generating=false;
+async function next(){
+  if(generating)return;generating=true;$('next').disabled=true;
+  try{show(await generate())}finally{generating=false;$('next').disabled=false;$('showsol').disabled=false}
+}
+function show(e,code){
+  cur=e;num++;
+  $('meta').innerHTML=`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span><span>${e.ai?'New from Claude':'Built-in'}</span><span>#${num}</span>`;
+  $('title').textContent=e.t;
+  let h=e.warn?`<p class="note">${esc(e.warn)}</p>`:'';
+  h+=`<p>${fmt(e.p)}</p>`;
+  if(e.steps)h+=`<ol class="steps">${e.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`;
+  if(e.si)h+=`<p class="note">This program reads input. Sample input is already in the Program input box under the editor. Change it to test other values.</p>`;
+  if(e.note)h+=`<p class="note">${fmt(e.note)}</p>`;
+  if(e.h)h+=`<details class="hint"><summary>Need a hint?</summary><p>${fmt(e.h)}</p></details>`;
+  $('prompt').innerHTML=h;
+  $('code').value=code!=null?code:starter(e);
+  $('stdin').value=e.si||'';$('indet').open=!!e.si;
+  $('sol').hidden=true;$('showsol').textContent='Show solution';$('solcode').textContent=e.s;$('copymsg').textContent='';
+  $('done').disabled=false;$('done').textContent='Mark as solved';
+  $('out').textContent='';
+  $('next').textContent=mode==='ex'?'New exercise →':'New project →';
+  save();
+}
+const starter=e=>e.st||`# ${e.t}\n# Write your solution below.\n\n`;
+function save(){store.set('ppl-cur',{e:cur,code:$('code').value,mode,topic,ptopic})}
+
+/* ---------- Python runner (Pyodide in a Web Worker) ---------- */
+const WCODE=`
+importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+let py, buf='', last=0, total=0;
+const ready=(async()=>{py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});postMessage({t:'ready'})})().catch(e=>postMessage({t:'fail',s:String(e)}));
+function emit(s){buf+=s;total+=s.length;if(total>100000)throw new Error('Output limit reached');const n=Date.now();if(buf.length>3000||n-last>80){postMessage({t:'out',s:buf});buf='';last=n}}
+function flush(){if(buf){postMessage({t:'out',s:buf});buf=''}}
+onmessage=async e=>{await ready;if(!py)return;const {code,stdin}=e.data;let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
+py.setStdout({write:b=>{emit(d1.decode(b,{stream:true}));return b.length}});
+py.setStderr({write:b=>{flush();postMessage({t:'err',s:d2.decode(b,{stream:true})});return b.length}});
+py.setStdin({stdin:()=>{if(i<stdin.length){const l=stdin[i++];emit(l+'\\n');return l}return undefined}});
+postMessage({t:'start'});
+const g=py.globals.get('dict')();
+try{await py.runPythonAsync(code,{globals:g});flush();postMessage({t:'done'})}catch(err){flush();postMessage({t:'err',s:String(err.message||err)});postMessage({t:'done',bad:true})}finally{g.destroy()}};
+`;
+let W=null,wReady=false,job=null,timer=null;const jobs=[];
+const out=$('out'),status=t=>$('status').textContent=t;
+function append(s,cls){const sp=document.createElement('span');if(cls)sp.className=cls;sp.textContent=s;out.appendChild(sp);if(out.textContent.length>80000){out.textContent=out.textContent.slice(-60000)}out.scrollTop=out.scrollHeight}
+function cleanErr(s){
+  const ls=s.split('\n'),r=[];let skip=false;
+  for(const l of ls){if(/^\s*File "\/lib\/python/.test(l)){skip=true;continue}if(skip&&/^\s{4,}\S/.test(l)&&!/^\s*File /.test(l))continue;skip=false;r.push(l.replace('File "<exec>"','Your code'))}
+  let t=r.join('\n').trim();
+  if(/EOFError/.test(t))t+='\n\nTip: your program asked for more input than you gave. Add more lines in the Program input box.';
+  if(/Output limit reached/.test(t))t='Stopped: more than 100,000 characters of output. Is there an infinite loop?';
+  return t;
+}
+function getW(){
+  if(W)return W;
+  W=new Worker(URL.createObjectURL(new Blob([WCODE],{type:'text/javascript'})));wReady=false;
+  if(job&&!job.quiet)status('Loading Python… the first time this downloads about 10 MB.');
+  W.onmessage=({data:m})=>{
+    if(m.t==='ready'){wReady=true;return}
+    if(!job)return;const vis=!job.quiet;
+    if(m.t==='fail'){job.loadFail=true;job.err+=m.s;if(vis)append('Could not load Python: '+m.s+'\n','err');kill();return}
+    if(m.t==='start'){clearTimeout(timer);if(vis)status('Running…');timer=setTimeout(()=>{if(!job)return;job.timeout=true;if(!job.quiet)append('\nStopped: the program ran for more than 15 seconds. Is there an infinite loop?\n','err');kill()},15000);return}
+    if(m.t==='out'){job.out+=m.s;if(vis)append(m.s);return}
+    if(m.t==='err'){job.err+=m.s;job.bad=true;if(vis)append('\n'+cleanErr(m.s)+'\n','err');return}
+    if(m.t==='done'){if(m.bad)job.bad=true;finish()}
+  };
+  W.onerror=e=>{if(job){if(!wReady)job.loadFail=true;job.bad=true;if(!job.quiet)append('Python error: '+(e.message||'unknown')+'\n','err')}kill()};
+  return W;
+}
+function finish(){
+  clearTimeout(timer);const j=job;job=null;if(!j){setBtns();pump();return}
+  if(!j.quiet){
+    status(j.timeout?'Stopped. Python will reload on your next run.':j.loadFail?'Python could not load. Check your connection and try again.':j.bad?'Finished with an error. Read the last line of the message first.':'Finished.');
+    if(!j.bad&&!j.timeout&&!out.textContent.trim())append('(no output: did you forget print()?)','sys');
+  }
+  j.res({bad:!!(j.bad||j.timeout||j.loadFail),loadFail:!!j.loadFail,out:j.out,err:j.err});
+  setBtns();pump();
+}
+function kill(){if(W){W.terminate();W=null;wReady=false}finish()}
+function pump(){
+  if(job||!jobs.length)return;job=jobs.shift();
+  if(!job.quiet){out.textContent='';if(!wReady)append('Loading Python… (the first run downloads about 10 MB)\n','sys')}
+  getW().postMessage({code:job.code,stdin:job.stdin});
+}
+function runJob(code,stdin,quiet){return new Promise(res=>{jobs.push({code,stdin,quiet,res,out:'',err:'',bad:false});setBtns();if(!quiet&&job&&job.quiet)status('Waiting for the solution test to finish…');pump()})}
+const lines=t=>{const a=String(t||'').replace(/\r/g,'').split('\n');while(a.length&&a[a.length-1]==='')a.pop();return a};
+const userBusy=()=>!!((job&&!job.quiet)||jobs.some(j=>!j.quiet));
+function setBtns(){const b=userBusy();$('run').disabled=b;$('runsol').disabled=b;$('stop').disabled=!b}
+function run(code){if(userBusy())return;runJob(code,lines($('stdin').value),false)}
+
+/* ---------- events ---------- */
+$('t-ex').onclick=()=>{if(mode==='ex')return;mode='ex';$('t-ex').setAttribute('aria-selected','true');$('t-pj').setAttribute('aria-selected','false');renderChips();next()};
+$('t-pj').onclick=()=>{if(mode==='pj')return;mode='pj';$('t-pj').setAttribute('aria-selected','true');$('t-ex').setAttribute('aria-selected','false');renderChips();next()};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(mode==='ex')topic=b.dataset.k;else ptopic=b.dataset.k;renderChips();next()};
+$('next').onclick=next;
+$('showsol').onclick=()=>{const h=!$('sol').hidden;$('sol').hidden=h;$('showsol').textContent=h?'Show solution':'Hide solution';if(!h)$('sol').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('copysol').onclick=async()=>{try{await navigator.clipboard.writeText(cur.s);$('copymsg').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('solcode'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copymsg').textContent='Selected. Copy it with your keyboard.'}};
+$('usesol').onclick=()=>{$('code').value=cur.s;save();$('code').focus()};
+$('runsol').onclick=()=>run(cur.s);
+$('run').onclick=()=>run($('code').value);
+$('stop').onclick=()=>{for(let i=jobs.length-1;i>=0;i--)if(!jobs[i].quiet){jobs[i].res({bad:true});jobs.splice(i,1)}if(job&&!job.quiet){append('\nStopped by you.\n','sys');job.timeout=true;kill()}setBtns()};
+$('s-ai').onclick=()=>{if(src==='ai')return;src='ai';store.set('ppl-src',src);renderSrc();renderChips()};
+$('s-bi').onclick=()=>{if(src==='bi')return;src='bi';store.set('ppl-src',src);renderSrc();renderChips()};
+$('upto').onchange=()=>{upto=+$('upto').value;store.set('ppl-upto',upto);renderSrc();renderChips()};
+$('reset').onclick=()=>{$('code').value=starter(cur);save()};
+$('done').onclick=()=>{solved[cur.key]=(solved[cur.key]||0)+1;store.set('ppl-solved',solved);renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
+$('clearprog').onclick=()=>{if($('clearprog').dataset.c){solved={};store.set('ppl-solved',solved);renderProg();$('clearprog').textContent='Reset progress';delete $('clearprog').dataset.c}else{$('clearprog').dataset.c=1;$('clearprog').textContent='Tap again to confirm'}};
+let st;$('code').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(save,400)});
+$('code').addEventListener('keydown',e=>{
+  const ta=e.target;
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(ta.value);return}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('    ',s,en,'end');return}
+  if(e.key==='Enter'){const s=ta.selectionStart,line=ta.value.slice(ta.value.lastIndexOf('\n',s-1)+1,s);let ind=line.match(/^ */)[0];if(/:\s*$/.test(line))ind+='    ';if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end')}}
+});
+
+/* ---------- start ---------- */
+const saved=store.get('ppl-cur',null);
+renderUpto();renderSrc();
+if(saved&&saved.e&&saved.e.s){mode=saved.mode||'ex';topic=saved.topic||'mix';ptopic=saved.ptopic||'any';$('t-ex').setAttribute('aria-selected',String(mode==='ex'));$('t-pj').setAttribute('aria-selected',String(mode==='pj'));renderChips();show(saved.e,saved.code)}
+else{renderChips();show(builtIn())}
+renderProg();setBtns();
+}
+</script>
+</body>
+</html>

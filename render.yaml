@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: python-practice-lab
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One worker so the in-memory rate limits are shared; threads handle several visitors.
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MODEL
+        value: claude-sonnet-5-5
+      - key: PER_IP_HOURLY
+        value: "30"
+      - key: DAILY_LIMIT
+        value: "500"
