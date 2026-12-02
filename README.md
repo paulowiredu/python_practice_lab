@@ -15,7 +15,7 @@ render.yaml       One-click setup for Render
 
 - The page calls `/api/generate` with only a few settings: exercise or project, the chapter, how far you've studied, and recent titles. The server builds the prompt itself, so nobody can use your API key for anything else.
 - Before showing an exercise, the page test-runs the solution. If it crashes, the page asks for another one.
-- Without an API key, or once a limit is reached, the page switches to its 99 built-in templates on its own.
+- Without an API key, or once a limit is reached, the page switches to its 102 built-in templates on its own.
 
 ## Deploy on Render
 

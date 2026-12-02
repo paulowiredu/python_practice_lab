@@ -19,7 +19,7 @@ from collections import defaultdict, deque
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from prompts import CHAPTERS, SYSTEM, build_prompt
+from prompts import CHAPTERS, LEVELS, SYSTEM, build_prompt
 
 MODEL = os.environ.get('MODEL', 'claude-sonnet-5-5')
 PER_IP_HOURLY = int(os.environ.get('PER_IP_HOURLY', '30'))
@@ -139,7 +139,11 @@ def generate():
     if reason:
         return jsonify(error=reason), 429
 
-    prompt = build_prompt(kind, chapter, limit, _clean_recent(body.get('recent')))
+    level = body.get('level', 'any')
+    if level not in ('any',) + LEVELS:
+        level = 'any'
+
+    prompt = build_prompt(kind, chapter, limit, _clean_recent(body.get('recent')), level)
     try:
         message = client.messages.create(
             model=MODEL,

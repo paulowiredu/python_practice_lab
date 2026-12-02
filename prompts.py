@@ -46,6 +46,16 @@ THEMES = [
     'a charity fundraiser', 'a robot competition',
 ]
 
+LEVELS = ('Warm-up', 'Core', 'Stretch')
+
+# What each level means, the exercise solution length, and the project length.
+LEVEL_INFO = {
+    'Warm-up': ('a short, direct task that practices one idea', '3 to 12 lines', '30 to 60 lines'),
+    'Core': ('a typical book-style exercise that combines two or three ideas', '8 to 25 lines', '40 to 120 lines'),
+    'Stretch': ('a harder, multi-step task that combines several ideas and needs some planning',
+                '20 to 40 lines', '100 to 180 lines'),
+}
+
 SYSTEM = (
     "You write Python practice material for beginners. "
     "You always reply with a single JSON object and nothing else."
@@ -74,8 +84,11 @@ def _rules(limit):
     return bans
 
 
-def build_prompt(kind, chapter, limit, recent):
-    """Build the user message for one exercise ('ex') or project ('pj')."""
+def build_prompt(kind, chapter, limit, recent, level='any'):
+    """Build the user message for one exercise ('ex') or project ('pj').
+
+    level is 'any' or one of LEVELS.
+    """
     is_ex = kind == 'ex'
     allowed = '\n'.join(
         f"- Ch {n} ({CHAPTERS[n]}): {CONCEPTS[n]}" for n in CHAPTERS if n <= limit
@@ -83,18 +96,21 @@ def build_prompt(kind, chapter, limit, recent):
     later = ', '.join(CHAPTERS[n] for n in CHAPTERS if n > limit)
     bans = _rules(limit)
 
-    level = random.choice(['Warm-up', 'Core', 'Core', 'Stretch']) if is_ex else 'Project'
+    if level not in LEVELS:
+        level = random.choice(['Warm-up', 'Core', 'Core', 'Stretch']) if is_ex else 'Core'
+    meaning, ex_length, project_length = LEVEL_INFO[level]
     theme = random.choice(THEMES)
     bug = is_ex and random.random() < 0.15
 
     if is_ex:
         focus = random.choice(CONCEPTS[chapter].split(', '))
         task = (f"Chapter: {chapter} ({CHAPTERS[chapter]}). "
-                f"Main skill to practice: {focus}. Level: {level}.")
+                f"Main skill to practice: {focus}. Level: {level}, meaning {meaning}.")
     else:
-        task = ("Build a mini-project (40 to 120 lines of solution code) that "
+        task = (f"Build a mini-project ({project_length} of solution code) that "
                 "combines several skills from the chapters below in one small, "
                 "realistic program.")
+        level = 'Project'
 
     lines = [
         f"You write one Python practice {'exercise' if is_ex else 'mini-project'} "
@@ -127,7 +143,7 @@ def build_prompt(kind, chapter, limit, recent):
         lines.append('- "starter" must be an empty string.')
     lines.append("- The solution follows the book's style: snake_case names, f-strings, "
                  'title() for names, 4-space indents, short comments only where they help.')
-    lines.append('- Keep the solution under 40 lines.' if is_ex
+    lines.append(f'- The solution should be {ex_length} long.' if is_ex
                  else '- Give 4 to 6 build steps in "steps".')
     if recent:
         lines.append(f"- Make it clearly different from these earlier ones: {'; '.join(recent)}.")

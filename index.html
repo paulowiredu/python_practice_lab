@@ -104,6 +104,9 @@ footer a{color:inherit}
     <label class="upto" for="upto">I've studied up to
       <select id="upto"></select>
     </label>
+    <label class="upto" for="diff">Difficulty
+      <select id="diff"><option value="any">Any</option><option value="Warm-up">Warm-up</option><option value="Core">Core</option><option value="Stretch">Stretch</option></select>
+    </label>
   </div>
   <p class="srcnote" id="srcnote"></p>
   <div class="tabs" role="tablist">
@@ -161,7 +164,7 @@ footer a{color:inherit}
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 99 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
+  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 102 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
 </div></footer>
 
 <script>
@@ -255,6 +258,30 @@ age = int(age_text)
 future_age = age + ${y}
 print(f"In ${y} years you will be {future_age}.")
 print("You are " + str(age) + " years old.")`,{l:'Core'})},
+()=>{const it=[['  coffee beans ',ri(8,15)+.99],['MUFFIN',ri(2,4)+.5],[' orange juice',ri(3,6)+.25]],d=pk([5,10,15]),t=pk([6,7,8.25]);return E('Tidy receipt',`A shop's till exported messy item names: "${it.map(x=>x[0]).join('", "')}", with prices ${it.map(x=>D+x[1].toFixed(2)).join(', ')}. Store each name and price in its own variable. Print a receipt where every name is stripped and in title case, followed by its price. Then work out the subtotal, a ${d}% discount, ${t}% tax on the discounted amount, and the total. Print each with 2 decimal places.`,P`
+item_1 = "${it[0][0]}"
+price_1 = ${it[0][1].toFixed(2)}
+item_2 = "${it[1][0]}"
+price_2 = ${it[1][1].toFixed(2)}
+item_3 = "${it[2][0]}"
+price_3 = ${it[2][1].toFixed(2)}
+
+DISCOUNT_RATE = ${d / 100}
+TAX_RATE = ${t / 100}
+
+print(f"{item_1.strip().title()}: {price_1:.2f}")
+print(f"{item_2.strip().title()}: {price_2:.2f}")
+print(f"{item_3.strip().title()}: {price_3:.2f}")
+
+subtotal = price_1 + price_2 + price_3
+discount = subtotal * DISCOUNT_RATE
+tax = (subtotal - discount) * TAX_RATE
+total = subtotal - discount + tax
+
+print(f"Subtotal: {subtotal:.2f}")
+print(f"Discount: -{discount:.2f}")
+print(f"Tax: {tax:.2f}")
+print(f"Total: {total:.2f}")`,{l:'Stretch',h:'Work out the discount before the tax, because the tax is charged on the discounted amount.'})},
 ]},
 {id:'c3',n:3,name:'Introducing lists',g:[
 ()=>{const ns=sm(NAMES,4);return E('Greetings',`Make a list called ~friends~ containing ${ns.map(T).join(', ')} (lowercase). Using index positions only (no loops yet), print a personal greeting to each friend, with their name in title case.`,P`
@@ -827,6 +854,28 @@ print(f"{average([${ns.join(', ')}]):.2f}")
 print(average([]))`,{l:'Core'})},
 ]},
 {id:'c9',n:9,name:'Classes',g:[
+()=>{const ds=sm(PETN,2).map(n=>[n,ri(1,12)]);return E('Dog class',`Write a class ~Dog~ with a ~name~ and an ~age~, plus two methods: ~sit()~, which prints "___ is now sitting.", and ~roll_over()~, which prints "___ rolled over!". Make two dogs, ${T(ds[0][0])} (age ${ds[0][1]}) and ${T(ds[1][0])} (age ${ds[1][1]}). Print each dog's name and age, then call both methods for each.`,P`
+class Dog:
+    """A simple attempt to model a dog."""
+
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def sit(self):
+        print(f"{self.name.title()} is now sitting.")
+
+    def roll_over(self):
+        print(f"{self.name.title()} rolled over!")
+
+
+my_dog = Dog('${ds[0][0]}', ${ds[0][1]})
+your_dog = Dog('${ds[1][0]}', ${ds[1][1]})
+
+for dog in [my_dog, your_dog]:
+    print(f"\nMy dog's name is {dog.name.title()} and it is {dog.age} years old.")
+    dog.sit()
+    dog.roll_over()`,{l:'Warm-up'})},
 ()=>{const r=pk(REST),c=pk(CUIS),a=ri(10,200),b=ri(5,90);return E('Restaurant',`Make a class ~Restaurant~ with the attributes ~name~, ~cuisine_type~ and ~number_served~ (which starts at 0). Add methods ~describe_restaurant()~, ~open_restaurant()~, ~set_number_served()~ and ~increment_number_served()~. Create '${r}' serving ${c}, call both describe methods, set the number served to ${a}, then increase it by ${b}. Print the number served after each change.`,P`
 class Restaurant:
     """A simple model of a restaurant."""
@@ -1195,6 +1244,48 @@ for a, b in pairs:
         print(f"{a} / {b} = {result:.2f}")`,{l:'Warm-up'})},
 ]},
 {id:'c11',n:11,name:'Testing your code',g:[
+()=>{const it=sm(FOODS,3).map(f=>[f,ri(3,15)]),pc=pk([10,20,25]);const tot=it.reduce((a,b)=>a+b[1],0);return E('Test a shopping cart',`Write a class ~ShoppingCart~ with ~add_item(name, price)~, ~total()~ and ~apply_discount(percent)~, which returns the total after the discount. Discounts outside 0–100 should raise a ValueError. Write three tests: adding items gives the right total (${it.map(x=>x[0]+' '+D+x[1]).join(', ')} = ${D}${tot}), a ${pc}% discount gives ${D}${(tot*(100-pc)/100).toFixed(2)}, and a 150% discount raises ValueError. Run them all.`,P`
+class ShoppingCart:
+    """A simple shopping cart."""
+
+    def __init__(self):
+        self.items = {}
+
+    def add_item(self, name, price):
+        self.items[name] = price
+
+    def total(self):
+        return sum(self.items.values())
+
+    def apply_discount(self, percent):
+        if percent < 0 or percent > 100:
+            raise ValueError("Discount must be between 0 and 100.")
+        return self.total() * (100 - percent) / 100
+
+
+def make_cart():
+    cart = ShoppingCart()
+${it.map(([f,p])=>`    cart.add_item('${f}', ${p})`).join('\n')}
+    return cart
+
+def test_total():
+    assert make_cart().total() == ${tot}
+
+def test_discount():
+    assert round(make_cart().apply_discount(${pc}), 2) == ${(tot*(100-pc)/100).toFixed(2)}
+
+def test_bad_discount():
+    try:
+        make_cart().apply_discount(150)
+    except ValueError:
+        pass
+    else:
+        assert False, "A 150% discount should raise ValueError"
+
+test_total()
+test_discount()
+test_bad_discount()
+print("All tests passed!")`,{l:'Stretch',h:'Build the cart in a helper function so every test starts from the same items.'})},
 ()=>{const [c,k]=pk(CITIES),p=ri(100,9000)*1000;return E('Test city, country',`Write ~get_city_country(city, country, population=None)~ that returns "${T(c)}, ${T(k)}", or "${T(c)}, ${T(k)} - population ${p}" when a population is given. Write two test functions that use ~assert~, run them, and print "All tests passed!" (In a real project, save the tests in test_cities.py and run ~pytest~.)`,P`
 def get_city_country(city, country, population=None):
     """Return a neatly formatted 'City, Country' string."""
@@ -1891,7 +1982,8 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mode='ex',topic='mix',ptopic='any',cur=null,num=0;const lastG={};
 let solved=store.get('ppl-solved',{});
-let src=store.get('ppl-src','ai'),upto=store.get('ppl-upto',6),sample;
+let src=store.get('ppl-src','ai'),upto=store.get('ppl-upto',6),diff=store.get('ppl-diff','any'),sample;
+const LV={'Warm-up':['a short, direct task that practices one idea','3 to 12 lines','30 to 60 lines'],'Core':['a typical book-style exercise that combines two or three ideas','8 to 25 lines','40 to 120 lines'],'Stretch':['a harder, multi-step task that combines several ideas and needs some planning','20 to 40 lines','100 to 180 lines']};
 const sampleP=(async()=>{
   let s=null;
   try{if(window.claude&&window.claude.use)s=await window.claude.use('sample')}catch(e){}
@@ -1901,7 +1993,7 @@ const sampleP=(async()=>{
 function renderSrc(){
   const off=sample===null,s=off?'bi':src;
   $('s-ai').disabled=off;$('s-ai').setAttribute('aria-pressed',String(s==='ai'));$('s-bi').setAttribute('aria-pressed',String(s==='bi'));
-  $('srcnote').textContent=off?'Claude-written exercises aren\'t available here, so the built-in generator is on.':s==='ai'?`Each exercise is written fresh for you, uses only chapters 2–${upto} (or the chapter you pick), and has its solution test-run before you see it. It takes about 10–30 seconds.`:'Instant exercises from 99 built-in templates, with new names and numbers every time.';
+  $('srcnote').textContent=off?'Claude-written exercises aren\'t available here, so the built-in generator is on.':s==='ai'?`Each exercise is written fresh for you, uses only chapters 2–${upto} (or the chapter you pick), and has its solution test-run before you see it. It takes about 10–30 seconds.`:'Instant exercises from 102 built-in templates, with new names and numbers every time.';
 }
 function renderUpto(){$('upto').innerHTML=CH.map(c=>`<option value="${c.n}"${c.n===upto?' selected':''}>Chapter ${c.n}</option>`).join('')}
 function renderChips(){
@@ -1917,9 +2009,15 @@ function renderProg(){
 const pickCh=()=>topic==='mix'?pk(CH.filter(c=>c.n<=upto)):CH.find(c=>c.id===topic);
 function builtIn(warn){
   if(mode==='ex'){
-    const ch=pickCh();
-    let gi;do{gi=ri(0,ch.g.length-1)}while(ch.g.length>1&&gi===lastG[ch.id]);lastG[ch.id]=gi;
-    const e=ch.g[gi]();return {...e,key:ch.id,tag:`Ch ${ch.n} · ${ch.name}`,warn};
+    for(let i=0;i<80;i++){
+      const ch=pickCh(),gi=ri(0,ch.g.length-1);
+      if(ch.g.length>1&&gi===lastG[ch.id]&&i<70)continue;
+      const e=ch.g[gi](),l=e.l||'Core';
+      if(diff!=='any'&&l!==diff&&i<79)continue;
+      lastG[ch.id]=gi;
+      let w=warn;if(diff!=='any'&&l!==diff)w=(w?w+' ':'')+`There's no built-in ${diff} exercise here, so this one is ${l}.`;
+      return {...e,key:ch.id,tag:`Ch ${ch.n} · ${ch.name}`,warn:w};
+    }
   }
   const fit=PJ.map((p,i)=>i).filter(i=>PJ[i].req<=upto);
   const i=ptopic==='any'?(fit.length?pk(fit):ri(0,PJ.length-1)):+ptopic.slice(1);const e=PJ[i].g();
@@ -1952,11 +2050,12 @@ function buildPrompt(isEx,ch,limit,key){
   const bans=[];
   if(limit<3)bans.push('no lists');if(limit<4)bans.push('no for loops and no range()');if(limit<5)bans.push('no if statements');if(limit<6)bans.push('no dictionaries and no sets');if(limit<7)bans.push('no input() and no while loops (put all data in variables)');if(limit<8)bans.push('no def, no lambda, no functions of your own');if(limit<9)bans.push('no classes and no import statements');else if(limit<10)bans.push('no try/except, no files, no json; the only import allowed is random');
   const recent=(store.get('ppl-recent',{})[key]||[]).slice(-25);
-  const level=isEx?pk(['Warm-up','Core','Core','Stretch']):'Project';
+  const level=isEx?(diff==='any'?pk(['Warm-up','Core','Core','Stretch']):diff):'Project';
+  const lv=LV[isEx?level:(diff==='any'?'Core':diff)];
   const bug=isEx&&Math.random()<0.15;
   return `You write one Python practice ${isEx?'exercise':'mini-project'} for a learner working through "Python Crash Course" (3rd edition) by Eric Matthes.
 
-${isEx?`Chapter: ${ch.n} (${ch.name}). Main skill to practice: ${pk(CONC[ch.n].split(', '))}. Level: ${level}.`:'Build a mini-project (40 to 120 lines of solution code) that combines several skills from the chapters below in one small, realistic program.'}
+${isEx?`Chapter: ${ch.n} (${ch.name}). Main skill to practice: ${pk(CONC[ch.n].split(', '))}. Level: ${level}, meaning ${lv[0]}.`:`Build a mini-project (${lv[2]} of solution code) that combines several skills from the chapters below in one small, realistic program.`}
 Theme for the story and the data: ${pk(THEMES)}.
 
 The learner has ONLY studied these chapters, so use nothing else:
@@ -1970,7 +2069,7 @@ Requirements:
 - If you use input(), "stdin" must hold one line per input() call, in order, and the program must stop after the last line.
 ${bug?'- Make this a "fix the bug" task: "starter" is code with one or two realistic beginner bugs and "solution" is the fixed code. Describe the symptom in the prompt, not the fix.':'- "starter" must be an empty string.'}
 - The solution follows the book's style: snake_case names, f-strings, title() for names, 4-space indents, short comments only where they help.
-- ${isEx?'Keep the solution under 40 lines.':'Give 4 to 6 build steps in "steps".'}
+- ${isEx?`The solution should be ${lv[1]} long.`:'Give 4 to 6 build steps in "steps".'}
 ${recent.length?`- Make it clearly different from these earlier ones: ${recent.join('; ')}.`:''}
 
 Reply with only a JSON object with these keys:
@@ -1994,13 +2093,14 @@ async function aiGen(sp){
     try{
       let v;
       if(sp.server){
-        const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:isEx?'ex':'pj',chapter:limit,limit,recent:(store.get('ppl-recent',{})[key]||[]).slice(-25)})});
+        const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:isEx?'ex':'pj',chapter:limit,limit,level:diff,recent:(store.get('ppl-recent',{})[key]||[]).slice(-25)})});
         const j=await r.json().catch(()=>({}));
         if(r.status===429)throw {code:'rate_limited',server:true,message:String(j.error||'')};
         if(!r.ok)throw new Error(String(j.error||'server error'));
         v=j;
       }else v=await sp.json(buildPrompt(isEx,ch,limit,key),{modelTier:'default'});
       e=normalize(v,isEx);
+      if(isEx&&diff!=='any')e.l=diff;
     }
     catch(err){if(err&&(err.code==='not_granted'||err.code==='rate_limited'))throw err;lastErr=err;continue}
     busy('Test-running the solution…');
@@ -2115,6 +2215,7 @@ $('run').onclick=()=>run($('code').value);
 $('stop').onclick=()=>{for(let i=jobs.length-1;i>=0;i--)if(!jobs[i].quiet){jobs[i].res({bad:true});jobs.splice(i,1)}if(job&&!job.quiet){append('\nStopped by you.\n','sys');job.timeout=true;kill()}setBtns()};
 $('s-ai').onclick=()=>{if(src==='ai')return;src='ai';store.set('ppl-src',src);renderSrc();renderChips()};
 $('s-bi').onclick=()=>{if(src==='bi')return;src='bi';store.set('ppl-src',src);renderSrc();renderChips()};
+$('diff').onchange=()=>{diff=$('diff').value;store.set('ppl-diff',diff)};
 $('upto').onchange=()=>{upto=+$('upto').value;store.set('ppl-upto',upto);renderSrc();renderChips()};
 $('reset').onclick=()=>{$('code').value=starter(cur);save()};
 $('done').onclick=()=>{solved[cur.key]=(solved[cur.key]||0)+1;store.set('ppl-solved',solved);renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
@@ -2129,7 +2230,7 @@ $('code').addEventListener('keydown',e=>{
 
 /* ---------- start ---------- */
 const saved=store.get('ppl-cur',null);
-renderUpto();renderSrc();
+renderUpto();renderSrc();$('diff').value=diff;
 if(saved&&saved.e&&saved.e.s){mode=saved.mode||'ex';topic=saved.topic||'mix';ptopic=saved.ptopic||'any';$('t-ex').setAttribute('aria-selected',String(mode==='ex'));$('t-pj').setAttribute('aria-selected',String(mode==='pj'));renderChips();show(saved.e,saved.code)}
 else{renderChips();show(builtIn())}
 renderProg();setBtns();
