@@ -97,10 +97,20 @@ def _clean_result(data, is_ex):
         'solution': str(data.get('solution', ''))[:12000],
         'stdin': str(data.get('stdin', '') or '')[:2000],
         'hint': str(data.get('hint', '') or '')[:500],
+        # Workbook-style fields: scenario, requirements, sample output, practice.
+        'scenario': str(data.get('scenario', '') or '')[:1000],
+        'sample_output': str(data.get('sample_output', '') or '')[:4000],
     }
+    practice = data.get('practice', '')
+    if isinstance(practice, list):
+        practice = ', '.join(str(p) for p in practice)
+    result['practice'] = str(practice or '')[:300]
+    if isinstance(data.get('requirements'), list):
+        result['requirements'] = [str(r)[:400] for r in data['requirements'][:10] if str(r).strip()]
     if not is_ex and isinstance(data.get('steps'), list):
         result['steps'] = [str(s)[:400] for s in data['steps'][:8]]
-    if not result['title'] or not result['prompt'] or len(result['solution'].strip()) < 10:
+    has_task = result['prompt'] or result['scenario']
+    if not result['title'] or not has_task or len(result['solution'].strip()) < 10:
         raise ValueError('reply was missing fields')
     return result
 
@@ -109,6 +119,12 @@ def _clean_result(data, is_ex):
 @app.get('/')
 def index():
     return send_from_directory(BASE_DIR, 'index.html')
+
+
+@app.get('/library.json')
+def library():
+    """The practice library: workbook projects, drills and project packs."""
+    return send_from_directory(BASE_DIR, 'library.json', max_age=3600)
 
 
 @app.get('/api/health')

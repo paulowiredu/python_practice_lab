@@ -33,6 +33,20 @@ code{background:var(--soft);padding:1px 5px;font-size:.9em;overflow-wrap:anywher
 .chip{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "Schibsted Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .chip.dim{opacity:.55}
+[hidden]{display:none!important}
+#colseg{margin:0 0 10px}
+.check{margin:10px 0 0;padding:10px 12px;border:2px solid var(--line);font-weight:600;font-size:15px}
+.check.good{background:var(--em);color:var(--emk);border-color:var(--em)}
+.check.bad{background:var(--pink)}
+.check.info{background:var(--soft)}
+.tabs{overflow-x:auto}
+.tab{flex:none}
+.bknav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bknav select{min-height:44px;max-width:100%;font:600 15px "Schibsted Grotesk",sans-serif;padding:0 10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+h3.sub{font-size:16px;margin:16px 0 6px}
+pre.sample{background:var(--soft);border:1.5px solid var(--line);padding:10px 12px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
+.small{font-size:13px;color:var(--mut);margin:4px 0 10px}
+.prac code{margin:0 4px 4px 0;display:inline-block}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0 0 14px}
 .seg{display:flex;flex-wrap:wrap;border:2px solid var(--line)}
 .seg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);color:var(--ink);font:700 15px "Schibsted Grotesk",sans-serif;cursor:pointer}
@@ -96,7 +110,7 @@ footer a{color:inherit}
 </div></header>
 
 <main class="band"><div class="wrap">
-  <div class="ctl">
+  <div class="ctl" id="ctl">
     <div class="seg" role="group" aria-label="Where exercises come from">
       <button id="s-ai" aria-pressed="true">New from Claude · unlimited</button>
       <button id="s-bi" aria-pressed="false">Built-in · instant</button>
@@ -112,11 +126,17 @@ footer a{color:inherit}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-ex" aria-selected="true">Exercises</button>
     <button class="tab" role="tab" id="t-pj" aria-selected="false">Projects</button>
+    <button class="tab" role="tab" id="t-bk" aria-selected="false">Practice library</button>
   </div>
+  <div class="seg" id="colseg" role="group" aria-label="Collection" hidden></div>
   <div class="chips" id="chips" aria-label="Choose a topic"></div>
 
   <section class="work" id="work">
     <div class="task">
+      <div class="bknav" id="bknav" hidden>
+        <button class="btn" id="prev">← Previous</button>
+        <select id="bkjump" aria-label="Jump to a project"></select>
+      </div>
       <div class="meta" id="meta"></div>
       <h2 id="title">Loading…</h2>
       <div class="prompt" id="prompt"></div>
@@ -150,8 +170,10 @@ footer a{color:inherit}
         <button class="btn pri" id="run">▶ Run</button>
         <button class="btn" id="stop" disabled>Stop</button>
         <button class="btn" id="reset">Reset code</button>
+        <button class="btn pk" id="check">Check my answer</button>
       </div>
       <div class="status" id="status">Python runs right in your browser. The first run downloads it (about 10 MB).</div>
+      <div class="check" id="checkmsg" role="status" hidden></div>
       <pre id="out" aria-live="polite"></pre>
     </div>
   </section>
@@ -164,7 +186,7 @@ footer a{color:inherit}
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 102 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
+  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Practice library tab has 702 items in four collections: workbook projects (chapters 2–6), practice drills (your lists, for loops, if and dictionary folders plus new drills for chapters 7–11), project packs (your list projects plus new packs for chapters 6–11) and Python docs (every topic in the official Python tutorial that the book doesn't cover). Every solution has been run and tested. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 102 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
 </div></footer>
 
 <script>
@@ -1982,6 +2004,24 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let mode='ex',topic='mix',ptopic='any',cur=null,num=0;const lastG={};
 let solved=store.get('ppl-solved',{});
+let BOOK=null,COLS=[];
+let bkcol=store.get('ppl-bkcol','workbook'),bkcolset=store.get('ppl-bkcolset',{}),bkset=store.get('ppl-bkset','ch2'),bkpos=store.get('ppl-bkpos',{}),bkdone=store.get('ppl-bkdone',{});
+const bkSets=()=>(BOOK||[]).filter(s=>s.col===bkcol);
+const bkSet=()=>(BOOK||[]).find(s=>s.id===bkset&&s.col===bkcol)||bkSets()[0]||null;
+const bkShort=s=>s.short||s.name;
+const doneIn=s=>s.items.filter((p,i)=>bkdone[s.id+'-'+(i+1)]).length;
+const libP=(async()=>{
+  try{const r=await fetch('library.json');if(!r.ok)throw new Error(r.status);const j=await r.json();BOOK=j.sets;COLS=j.collections}
+  catch(e){BOOK=[];COLS=[]}
+  if(!bkSet()&&BOOK.length){bkcol=BOOK[0].col;bkset=BOOK[0].id}
+  renderProg();
+  if(mode==='bk'){renderCols();renderChips();renderSrc();if(cur&&cur.bk)renderBkNav();else bkGo(bkpos[bkset]||0)}
+})();
+function renderCols(){const on=mode==='bk'&&COLS.length>0;$('colseg').hidden=!on;if(!on)return;
+  $('colseg').innerHTML=COLS.map(c=>`<button data-c="${esc(c.id)}" aria-pressed="${c.id===bkcol}">${esc(c.name)} · ${c.count}</button>`).join('')}
+function bkItem(set,i){const p=set.items[i];return {...p,key:'bk',bk:true,id:`${set.id}-${i+1}`,idx:i,set:set.id,tag:set.name,count:set.items.length}}
+function bkGo(i){const s=bkSet();if(!s){$('title').textContent=BOOK?'The practice library could not be loaded.':'Loading the practice library…';$('prompt').innerHTML='';return}i=(i+s.items.length)%s.items.length;bkpos[s.id]=i;store.set('ppl-bkpos',bkpos);show(bkItem(s,i))}
+function renderBkNav(){const s=bkSet();const on=mode==='bk'&&!!s;$('bknav').hidden=!on;if(!on)return;$('bkjump').innerHTML=s.items.map((p,i)=>`<option value="${i}"${cur&&cur.bk&&cur.set===s.id&&cur.idx===i?' selected':''}>${bkdone[s.id+'-'+(i+1)]?'✓ ':''}${esc(p.t)}</option>`).join('')}
 let src=store.get('ppl-src','ai'),upto=store.get('ppl-upto',6),diff=store.get('ppl-diff','any'),sample;
 const LV={'Warm-up':['a short, direct task that practices one idea','3 to 12 lines','30 to 60 lines'],'Core':['a typical book-style exercise that combines two or three ideas','8 to 25 lines','40 to 120 lines'],'Stretch':['a harder, multi-step task that combines several ideas and needs some planning','20 to 40 lines','100 to 180 lines']};
 const sampleP=(async()=>{
@@ -1991,12 +2031,15 @@ const sampleP=(async()=>{
   sample=s;renderSrc();return s})();
 
 function renderSrc(){
+  $('ctl').hidden=mode==='bk';
+  if(mode==='bk'){const s=bkSet();$('srcnote').textContent=s?s.intro+' Work through them in order, or jump to any item from the list.':'Loading the practice library…';return}
   const off=sample===null,s=off?'bi':src;
   $('s-ai').disabled=off;$('s-ai').setAttribute('aria-pressed',String(s==='ai'));$('s-bi').setAttribute('aria-pressed',String(s==='bi'));
   $('srcnote').textContent=off?'Claude-written exercises aren\'t available here, so the built-in generator is on.':s==='ai'?`Each exercise is written fresh for you, uses only chapters 2–${upto} (or the chapter you pick), and has its solution test-run before you see it. It takes about 10–30 seconds.`:'Instant exercises from 102 built-in templates, with new names and numbers every time.';
 }
 function renderUpto(){$('upto').innerHTML=CH.map(c=>`<option value="${c.n}"${c.n===upto?' selected':''}>Chapter ${c.n}</option>`).join('')}
 function renderChips(){
+  if(mode==='bk'){const cs=bkSet();$('chips').innerHTML=bkSets().map(s=>`<button class="chip" data-k="${esc(s.id)}" aria-pressed="${!!cs&&s.id===cs.id}">${esc(bkShort(s))} · ${doneIn(s)}/${s.items.length}</button>`).join('');return}
   const items=mode==='ex'?[['mix',`Mixed (Ch 2–${upto})`,0],...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`,c.n])]:[['any',src==='ai'?'New project':'Surprise me',0],...PJ.map((p,i)=>['p'+i,`${p.name} · Ch ${p.req}+`,p.req])];
   const sel=mode==='ex'?topic:ptopic;
   $('chips').innerHTML=items.map(([k,v,n])=>`<button class="chip${n>upto?' dim':''}" data-k="${k}" aria-pressed="${k===sel}"${n>upto?' title="Beyond the chapter you\'ve studied"':''}>${esc(v)}</button>`).join('');
@@ -2004,7 +2047,9 @@ function renderChips(){
 function renderProg(){
   const rows=[...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`]),['pj','Projects']];
   $('prog').innerHTML=rows.map(([k,v])=>{const n=solved[k]||0;return `<div class="prow"><span>${esc(v)}</span><span class="bar" title="Goal: 10"><i style="width:${Math.min(100,n*10)}%"></i></span><b>${n}</b></div>`}).join('');
-  const tot=Object.values(solved).reduce((a,b)=>a+b,0);$('tally').textContent=`${tot} solved`;
+  const bd=Object.keys(bkdone).length;
+  $('prog').innerHTML+=COLS.map(c=>{const d=(BOOK||[]).filter(s=>s.col===c.id).reduce((a,s)=>a+doneIn(s),0);return `<div class="prow"><span>${esc(c.name)}</span><span class="bar" title="${c.count} items"><i style="width:${Math.round(d/c.count*100)}%"></i></span><b>${d}/${c.count}</b></div>`}).join('');
+  const tot=Object.values(solved).reduce((a,b)=>a+b,0)+bd;$('tally').textContent=`${tot} solved`;
 }
 const pickCh=()=>topic==='mix'?pk(CH.filter(c=>c.n<=upto)):CH.find(c=>c.id===topic);
 function builtIn(warn){
@@ -2069,18 +2114,20 @@ Requirements:
 - If you use input(), "stdin" must hold one line per input() call, in order, and the program must stop after the last line.
 ${bug?'- Make this a "fix the bug" task: "starter" is code with one or two realistic beginner bugs and "solution" is the fixed code. Describe the symptom in the prompt, not the fix.':'- "starter" must be an empty string.'}
 - The solution follows the book's style: snake_case names, f-strings, title() for names, 4-space indents, short comments only where they help.
-- ${isEx?`The solution should be ${lv[1]} long.`:'Give 4 to 6 build steps in "steps".'}
+- ${isEx?`The solution should be ${lv[1]} long.`:'List 5 to 9 requirements.'}
 ${recent.length?`- Make it clearly different from these earlier ones: ${recent.join('; ')}.`:''}
 
+Write it like a workbook project: a short real-world scenario, then numbered requirements the learner can tick off one by one, then the output the finished program prints.
+
 Reply with only a JSON object with these keys:
-{"title": "short title", "level": "${level}", "prompt": "the task, 2 to 5 sentences, code names in backticks", ${isEx?'':'"steps": ["step", ...], '}"starter": "", "solution": "complete runnable code", "stdin": "", "hint": "one short sentence"}`;
+{"title": "short title", "level": "${level}", "scenario": "one or two sentences describing the real-world situation", "requirements": ["${isEx?'3 to 6':'5 to 9'} short, concrete steps, each starting with a verb, with the exact data values; code names in backticks"], "sample_output": "exactly what the solution prints", "practice": "comma-separated list of the Python concepts practiced", "starter": "", "solution": "complete runnable code", "stdin": "", "hint": "one short sentence"}`;
 }
 function normalize(v,isEx){
   if(!v||typeof v!=='object')throw new Error('bad');
   const strip=s=>String(s||'').replace(/^\s*```(?:python)?\s*\n/,'').replace(/\n?```\s*$/,'');
-  const e={t:String(v.title||'').slice(0,90),p:String(v.prompt||''),s:strip(v.solution),st:strip(v.starter)||null,si:String(v.stdin||''),h:String(v.hint||''),l:isEx?(['Warm-up','Core','Stretch'].includes(v.level)?v.level:'Core'):'Project'};
-  if(!isEx&&Array.isArray(v.steps))e.steps=v.steps.map(String).slice(0,8);
-  if(!e.t||!e.p||e.s.trim().length<10)throw new Error('bad');
+  const e={t:String(v.title||'').slice(0,90),p:String(v.prompt||''),sc:String(v.scenario||''),rq:Array.isArray(v.requirements)?v.requirements.map(String).filter(Boolean).slice(0,10):null,so:String(v.sample_output||''),pr:Array.isArray(v.practice)?v.practice.map(String).join(', '):String(v.practice||''),s:strip(v.solution),st:strip(v.starter)||null,si:String(v.stdin||''),h:String(v.hint||''),l:isEx?(['Warm-up','Core','Stretch'].includes(v.level)?v.level:'Core'):'Project'};
+  if(!isEx&&!e.rq&&Array.isArray(v.steps))e.steps=v.steps.map(String).slice(0,8);
+  if(!e.t||!(e.p||e.sc)||e.s.trim().length<10)throw new Error('bad');
   if(e.st&&!e.st.endsWith('\n'))e.st+='\n';
   return e;
 }
@@ -2106,6 +2153,7 @@ async function aiGen(sp){
     busy('Test-running the solution…');
     const r=await runJob(e.s,lines(e.si),true);
     if(!r.bad||r.loadFail){
+      if(!r.loadFail&&r.out.trim()){const ls=r.out.replace(/\s+$/,'').split('\n');e.so=ls.length>40?ls.slice(0,40).join('\n')+'\n...':ls.join('\n')}
       const rec=store.get('ppl-recent',{});rec[key]=[...(rec[key]||[]),e.t].slice(-30);store.set('ppl-recent',rec);
       return {...e,key,ai:true,tag:isEx?`Ch ${ch.n} · ${ch.name}`:`Project · uses Ch 2–${limit}`};
     }
@@ -2114,15 +2162,28 @@ async function aiGen(sp){
 }
 let generating=false;
 async function next(){
+  if(mode==='bk'){bkGo(cur&&cur.bk&&cur.set===bkset?cur.idx+1:(bkpos[bkset]||0));return}
   if(generating)return;generating=true;$('next').disabled=true;
   try{show(await generate())}finally{generating=false;$('next').disabled=false;$('showsol').disabled=false}
 }
 function show(e,code){
   cur=e;num++;
-  $('meta').innerHTML=`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span><span>${e.ai?'New from Claude':'Built-in'}</span><span>#${num}</span>`;
+  $('meta').innerHTML=e.bk?`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span>${e.part?`<span>${esc(e.part)}</span>`:''}<span>${e.idx+1} of ${e.count||''}</span>${bkdone[e.id]?'<span>Solved ✓</span>':''}`
+    :`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span><span>${e.ai?'New from Claude':'Built-in'}</span><span>#${num}</span>`;
   $('title').textContent=e.t;
   let h=e.warn?`<p class="note">${esc(e.warn)}</p>`:'';
-  h+=`<p>${fmt(e.p)}</p>`;
+  if(e.sc){
+    h+=`<p><b>Scenario:</b> ${fmt(e.sc)}</p>`;
+    if(e.rq&&e.rq.length)h+=`<h3 class="sub">Requirements</h3><ol class="steps">${e.rq.map(r=>`<li>${fmt(r)}</li>`).join('')}</ol>`;
+    if(e.so)h+=`<h3 class="sub">Sample output</h3><pre class="sample">${esc(e.so)}</pre><p class="small">${e.ai?'This is exactly what the solution prints.':'Your names and numbers can differ.'}</p>`;
+    if(e.pr)h+=`<p class="prac"><b>Practice:</b> ${e.pr.split(/,\s*/).filter(Boolean).map(x=>`<code>${esc(x)}</code>`).join(' ')}</p>`;
+  }else{
+    h+=`<p>${fmt(e.p).replace(/\n/g,'<br>')}</p>`;
+    if(e.so)h+=`<h3 class="sub">Expected output</h3><pre class="sample">${esc(e.so)}</pre>`;
+  }
+  if(e.local)h+=`<p class="note"><b>On your computer:</b> this topic needs a real terminal, threads or internet access, which the browser can't provide. Follow the steps on your own computer. The solution shows what to type and what to expect.</p>`;
+  if(e.doc)h+=`<p class="small"><a href="${esc(e.doc)}" target="_blank" rel="noopener">Read ${esc(e.part||'this section')} in the official Python tutorial ↗</a></p>`;
+  if(e.cx)h+=`<details class="hint"><summary>About this topic</summary><pre class="sample">${esc(e.cx)}</pre></details>`;
   if(e.steps)h+=`<ol class="steps">${e.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`;
   if(e.si)h+=`<p class="note">This program reads input. Sample input is already in the Program input box under the editor. Change it to test other values.</p>`;
   if(e.note)h+=`<p class="note">${fmt(e.note)}</p>`;
@@ -2131,9 +2192,10 @@ function show(e,code){
   $('code').value=code!=null?code:starter(e);
   $('stdin').value=e.si||'';$('indet').open=!!e.si;
   $('sol').hidden=true;$('showsol').textContent='Show solution';$('solcode').textContent=e.s;$('copymsg').textContent='';
-  $('done').disabled=false;$('done').textContent='Mark as solved';
-  $('out').textContent='';
-  $('next').textContent=mode==='ex'?'New exercise →':'New project →';
+  const was=e.bk&&bkdone[e.id];$('done').disabled=!!was;$('done').textContent=was?'Solved ✓':'Mark as solved';
+  $('out').textContent='';$('checkmsg').hidden=true;
+  $('next').textContent=mode==='bk'?'Next project →':mode==='ex'?'New exercise →':'New project →';
+  renderBkNav();
   save();
 }
 const starter=e=>e.st||`# ${e.t}\n# Write your solution below.\n\n`;
@@ -2146,9 +2208,11 @@ let py, buf='', last=0, total=0;
 const ready=(async()=>{py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});postMessage({t:'ready'})})().catch(e=>postMessage({t:'fail',s:String(e)}));
 function emit(s){buf+=s;total+=s.length;if(total>100000)throw new Error('Output limit reached');const n=Date.now();if(buf.length>3000||n-last>80){postMessage({t:'out',s:buf});buf='';last=n}}
 function flush(){if(buf){postMessage({t:'out',s:buf});buf=''}}
-onmessage=async e=>{await ready;if(!py)return;const {code,stdin}=e.data;let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
+onmessage=async e=>{await ready;if(!py)return;const {code,stdin,files}=e.data;
+if(files){const mods=[];for(const p in files){const parts=p.split('/');if(parts.length>1)py.FS.mkdirTree(parts.slice(0,-1).join('/'));py.FS.writeFile(p,files[p]);if(parts.length===1&&p.endsWith('.py'))mods.push(p.slice(0,-3))}
+py.runPython('import sys, importlib\nif "." not in sys.path: sys.path.insert(0, ".")\nimportlib.invalidate_caches()\nfor _m in '+JSON.stringify(mods)+': sys.modules.pop(_m, None)')}let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
 py.setStdout({write:b=>{emit(d1.decode(b,{stream:true}));return b.length}});
-py.setStderr({write:b=>{flush();postMessage({t:'err',s:d2.decode(b,{stream:true})});return b.length}});
+py.setStderr({write:b=>{flush();postMessage({t:'serr',s:d2.decode(b,{stream:true})});return b.length}});
 py.setStdin({stdin:()=>{if(i<stdin.length){const l=stdin[i++];emit(l+'\\n');return l}return undefined}});
 postMessage({t:'start'});
 const g=py.globals.get('dict')();
@@ -2175,6 +2239,7 @@ function getW(){
     if(m.t==='fail'){job.loadFail=true;job.err+=m.s;if(vis)append('Could not load Python: '+m.s+'\n','err');kill();return}
     if(m.t==='start'){clearTimeout(timer);if(vis)status('Running…');timer=setTimeout(()=>{if(!job)return;job.timeout=true;if(!job.quiet)append('\nStopped: the program ran for more than 15 seconds. Is there an infinite loop?\n','err');kill()},15000);return}
     if(m.t==='out'){job.out+=m.s;if(vis)append(m.s);return}
+    if(m.t==='serr'){job.err+=m.s;if(vis)append(m.s,'err');return}
     if(m.t==='err'){job.err+=m.s;job.bad=true;if(vis)append('\n'+cleanErr(m.s)+'\n','err');return}
     if(m.t==='done'){if(m.bad)job.bad=true;finish()}
   };
@@ -2194,19 +2259,57 @@ function kill(){if(W){W.terminate();W=null;wReady=false}finish()}
 function pump(){
   if(job||!jobs.length)return;job=jobs.shift();
   if(!job.quiet){out.textContent='';if(!wReady)append('Loading Python… (the first run downloads about 10 MB)\n','sys')}
-  getW().postMessage({code:job.code,stdin:job.stdin});
+  getW().postMessage({code:job.code,stdin:job.stdin,files:job.files||null});
 }
-function runJob(code,stdin,quiet){return new Promise(res=>{jobs.push({code,stdin,quiet,res,out:'',err:'',bad:false});setBtns();if(!quiet&&job&&job.quiet)status('Waiting for the solution test to finish…');pump()})}
+function runJob(code,stdin,quiet,files){return new Promise(res=>{jobs.push({code,stdin,quiet,files,res,out:'',err:'',bad:false});setBtns();if(!quiet&&job&&job.quiet)status('Waiting for the solution test to finish…');pump()})}
 const lines=t=>{const a=String(t||'').replace(/\r/g,'').split('\n');while(a.length&&a[a.length-1]==='')a.pop();return a};
 const userBusy=()=>!!((job&&!job.quiet)||jobs.some(j=>!j.quiet));
 function setBtns(){const b=userBusy();$('run').disabled=b;$('runsol').disabled=b;$('stop').disabled=!b}
-function run(code){if(userBusy())return;runJob(code,lines($('stdin').value),false)}
+function run(code){if(userBusy())return;$('checkmsg').hidden=true;runJob(code,lines($('stdin').value),false,cur&&cur.files)}
+function showCheck(kind,msg){const m=$('checkmsg');m.className='check '+kind;m.textContent=msg;m.hidden=false}
+const norm=t=>String(t||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+let checking=false;
+async function checkAnswer(){
+  if(!cur||checking||userBusy())return;
+  if(cur.local){showCheck('info','This one runs on your computer, not in the browser, so it can\'t be checked here. Compare what you see with the solution.');return}
+  if(cur.nocheck){showCheck('info','This one asks you to write tests, so it can\'t be marked automatically. Run it: if it prints "All tests passed!" and your tests really check the behaviour, you\'re done. Compare with the solution if you\'re unsure.');return}
+  if(/\brandom\b/.test(cur.s)&&!/\.seed\(/.test(cur.s)){showCheck('info','This program uses random numbers, so its output changes every run and can\'t be compared. Run it and check the result yourself.');return}
+  const mine=$('code').value;
+  if(norm(mine)===norm(starter(cur))){showCheck('info','Write your answer in the editor first, then check it.');return}
+  checking=true;$('check').disabled=true;showCheck('info','Checking… (your code and the solution run with the same input)');
+  const cases=(cur.tests&&cur.tests.length)?cur.tests.map(t=>t.si):[$('stdin').value];
+  try{
+    for(let k=0;k<cases.length;k++){
+      const which=cases.length>1?` with test input ${k+1} of ${cases.length} (${lines(cases[k]).join(', ')||'no input'})`:'';
+      const want=await runJob(cur.s,lines(cases[k]),true,cur.files);
+      const got=await runJob(mine,lines(cases[k]),true,cur.files);
+      if(got.bad){showCheck('bad',`Your code stopped with an error${which}. Press Run to see the message.`);return}
+      if(want.bad&&!want.loadFail){showCheck('info','The solution itself didn\'t run here, so this one can\'t be checked.');return}
+      if(want.loadFail){showCheck('info','Python could not load, so checking isn\'t possible right now.');return}
+      const a=norm(got.out).split('\n'),b=norm(want.out).split('\n');
+      if(a.join('\n')!==b.join('\n')){
+        let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+        const yours=i<a.length?`Your line ${i+1} is: "${a[i]}"`:`Your output stops after line ${a.length}; the solution prints more.`;
+        showCheck('bad',`Not right yet${which}. ${i<a.length?`Line ${i+1} of your output is different. `:''}${yours}`);return}
+    }
+    showCheck('good',`Correct! Your output matches the solution${cases.length>1?` for all ${cases.length} test inputs`:''}.`);
+    if(!$('done').disabled)$('done').click();
+  }finally{checking=false;$('check').disabled=false}
+}
 
 /* ---------- events ---------- */
-$('t-ex').onclick=()=>{if(mode==='ex')return;mode='ex';$('t-ex').setAttribute('aria-selected','true');$('t-pj').setAttribute('aria-selected','false');renderChips();next()};
-$('t-pj').onclick=()=>{if(mode==='pj')return;mode='pj';$('t-pj').setAttribute('aria-selected','true');$('t-ex').setAttribute('aria-selected','false');renderChips();next()};
-$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;if(mode==='ex')topic=b.dataset.k;else ptopic=b.dataset.k;renderChips();next()};
+function setMode(m){if(mode===m)return;mode=m;['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
+$('t-ex').onclick=()=>setMode('ex');
+$('t-pj').onclick=()=>setMode('pj');
+$('t-bk').onclick=()=>setMode('bk');
+$('prev').onclick=()=>bkGo((cur&&cur.bk&&cur.set===bkset?cur.idx:0)-1);
+$('bkjump').onchange=()=>bkGo(+$('bkjump').value);
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+  if(mode==='bk'){bkset=b.dataset.k;store.set('ppl-bkset',bkset);renderChips();renderSrc();bkGo(bkpos[bkset]||0);return}
+  if(mode==='ex')topic=b.dataset.k;else ptopic=b.dataset.k;renderChips();next()};
 $('next').onclick=next;
+$('check').onclick=checkAnswer;
+$('colseg').onclick=e=>{const b=e.target.closest('button[data-c]');if(!b||b.dataset.c===bkcol)return;bkcolset[bkcol]=bkset;bkcol=b.dataset.c;store.set('ppl-bkcol',bkcol);store.set('ppl-bkcolset',bkcolset);const first=bkSets()[0];bkset=bkcolset[bkcol]||(first&&first.id)||'';store.set('ppl-bkset',bkset);renderCols();renderChips();renderSrc();bkGo(bkpos[bkset]||0)};
 $('showsol').onclick=()=>{const h=!$('sol').hidden;$('sol').hidden=h;$('showsol').textContent=h?'Show solution':'Hide solution';if(!h)$('sol').scrollIntoView({block:'nearest',behavior:'smooth'})};
 $('copysol').onclick=async()=>{try{await navigator.clipboard.writeText(cur.s);$('copymsg').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('solcode'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copymsg').textContent='Selected. Copy it with your keyboard.'}};
 $('usesol').onclick=()=>{$('code').value=cur.s;save();$('code').focus()};
@@ -2218,8 +2321,8 @@ $('s-bi').onclick=()=>{if(src==='bi')return;src='bi';store.set('ppl-src',src);re
 $('diff').onchange=()=>{diff=$('diff').value;store.set('ppl-diff',diff)};
 $('upto').onchange=()=>{upto=+$('upto').value;store.set('ppl-upto',upto);renderSrc();renderChips()};
 $('reset').onclick=()=>{$('code').value=starter(cur);save()};
-$('done').onclick=()=>{solved[cur.key]=(solved[cur.key]||0)+1;store.set('ppl-solved',solved);renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
-$('clearprog').onclick=()=>{if($('clearprog').dataset.c){solved={};store.set('ppl-solved',solved);renderProg();$('clearprog').textContent='Reset progress';delete $('clearprog').dataset.c}else{$('clearprog').dataset.c=1;$('clearprog').textContent='Tap again to confirm'}};
+$('done').onclick=()=>{if(cur.bk){bkdone[cur.id]=1;store.set('ppl-bkdone',bkdone);renderChips();renderBkNav();$('meta').insertAdjacentHTML('beforeend','<span>Solved ✓</span>')}else{solved[cur.key]=(solved[cur.key]||0)+1;store.set('ppl-solved',solved)}renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
+$('clearprog').onclick=()=>{if($('clearprog').dataset.c){solved={};bkdone={};store.set('ppl-solved',solved);store.set('ppl-bkdone',bkdone);renderProg();if(mode==='bk'){renderChips();renderBkNav()}$('clearprog').textContent='Reset progress';delete $('clearprog').dataset.c}else{$('clearprog').dataset.c=1;$('clearprog').textContent='Tap again to confirm'}};
 let st;$('code').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(save,400)});
 $('code').addEventListener('keydown',e=>{
   const ta=e.target;
@@ -2231,7 +2334,7 @@ $('code').addEventListener('keydown',e=>{
 /* ---------- start ---------- */
 const saved=store.get('ppl-cur',null);
 renderUpto();renderSrc();$('diff').value=diff;
-if(saved&&saved.e&&saved.e.s){mode=saved.mode||'ex';topic=saved.topic||'mix';ptopic=saved.ptopic||'any';$('t-ex').setAttribute('aria-selected',String(mode==='ex'));$('t-pj').setAttribute('aria-selected',String(mode==='pj'));renderChips();show(saved.e,saved.code)}
+if(saved&&saved.e&&saved.e.s){mode=saved.mode||'ex';topic=saved.topic||'mix';ptopic=saved.ptopic||'any';['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===mode)));renderCols();renderChips();renderSrc();show(saved.e,saved.code)}
 else{renderChips();show(builtIn())}
 renderProg();setBtns();
 }

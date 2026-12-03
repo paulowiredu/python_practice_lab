@@ -144,16 +144,25 @@ def build_prompt(kind, chapter, limit, recent, level='any'):
     lines.append("- The solution follows the book's style: snake_case names, f-strings, "
                  'title() for names, 4-space indents, short comments only where they help.')
     lines.append(f'- The solution should be {ex_length} long.' if is_ex
-                 else '- Give 4 to 6 build steps in "steps".')
+                 else '- List 5 to 9 requirements.')
     if recent:
         lines.append(f"- Make it clearly different from these earlier ones: {'; '.join(recent)}.")
 
-    steps_key = '' if is_ex else '"steps": ["step", ...], '
+    count = '3 to 6' if is_ex else '5 to 9'
     lines += [
         '',
+        'Write it like a workbook project: a short real-world scenario, then numbered '
+        'requirements the learner can tick off one by one, then the output the finished '
+        'program prints.',
+        '',
         'Reply with only a JSON object with these keys:',
-        f'{{"title": "short title", "level": "{level}", "prompt": "the task, 2 to 5 '
-        f'sentences, code names in backticks", {steps_key}"starter": "", '
-        '"solution": "complete runnable code", "stdin": "", "hint": "one short sentence"}',
+        f'{{"title": "short title", "level": "{level}", '
+        '"scenario": "one or two sentences describing the real-world situation", '
+        f'"requirements": ["{count} short, concrete steps, each starting with a verb, with the '
+        'exact data values; code names in backticks"], '
+        '"sample_output": "exactly what the solution prints", '
+        '"practice": "comma-separated list of the Python concepts practiced", '
+        '"starter": "", "solution": "complete runnable code", "stdin": "", '
+        '"hint": "one short sentence"}',
     ]
     return '\n'.join(lines)

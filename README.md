@@ -8,10 +8,13 @@ Your code runs right in the browser.
 app.py            Flask server: serves the page and the /api/generate endpoint
 prompts.py        The instructions sent to Claude (chapters, rules, themes)
 index.html        The whole practice page
+library.json      The practice library: 702 workbook projects, drills, project packs and Python docs exercises
 render.yaml       One-click setup for Render
 ```
 
 ## How it works
+
+- The **Practice library** tab loads `library.json`: workbook projects for chapters 2–6, practice drills (lists, for loops, if statements, dictionaries, plus chapters 7–11) and project packs (list projects plus chapters 6–11). Every item has a tested solution, and **Check my answer** compares your output with the solution's.
 
 - The page calls `/api/generate` with only a few settings: exercise or project, the chapter, how far you've studied, and recent titles. The server builds the prompt itself, so nobody can use your API key for anything else.
 - Before showing an exercise, the page test-runs the solution. If it crashes, the page asks for another one.
