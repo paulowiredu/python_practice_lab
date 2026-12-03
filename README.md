@@ -9,7 +9,7 @@ app.py                 Flask server: the page, the library, and the /api endpoin
 prompts.py             The instructions sent to Claude (new exercises, "Explain my error")
 storage.py             Sync codes and rate limits (PostgreSQL if DATABASE_URL is set, else SQLite)
 index.html             The whole practice page
-library.json           702 workbook projects, drills, project packs and Python docs exercises
+library.json           909 items: topic exercises, workbook projects, drills, project packs and Python docs exercises
 render.yaml            One-click setup for Render
 scripts/check_library.py   Runs every solution in the library and checks it
 tests/                 Server tests (pytest)
@@ -18,6 +18,7 @@ tests/                 Server tests (pytest)
 
 ## Features
 
+- **Topic exercises**: 207 short exercises covering every section of chapters 2–11, in book order.
 - **Code editor** with line numbers, Python colors, auto-indent and bracket matching. The line with an error is highlighted.
 - **Symbol bar** on phones: Tab, `:`, `( )`, `[ ]`, `{ }`, quotes and `=` one tap away.
 - **Explain my error**: after an error or a wrong answer, Claude gives a hint about what went wrong, without giving away the answer.

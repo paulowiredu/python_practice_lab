@@ -2045,7 +2045,7 @@ let mode='ex',topic='mix',ptopic='any',cur=null,num=0;const lastG={};
 let solved=store.get('ppl-solved',{});
 let BOOK=null,COLS=[];
 let review=store.get('ppl-review',{}),onlyUnsolved=store.get('ppl-unsolved',false),searchQ='',prevCol='workbook';
-let bkcol=store.get('ppl-bkcol','workbook'),bkcolset=store.get('ppl-bkcolset',{}),bkset=store.get('ppl-bkset','ch2'),bkpos=store.get('ppl-bkpos',{}),bkdone=store.get('ppl-bkdone',{});
+let bkcol=store.get('ppl-bkcol','topics'),bkcolset=store.get('ppl-bkcolset',{}),bkset=store.get('ppl-bkset','t-ch2'),bkpos=store.get('ppl-bkpos',{}),bkdone=store.get('ppl-bkdone',{});
 const VIRT={review:()=>reviewSet(),search:()=>searchSet()};
 const bkSets=()=>VIRT[bkcol]?(BOOK?[VIRT[bkcol]()]:[]):(BOOK||[]).filter(s=>s.col===bkcol);
 const bkSet=()=>VIRT[bkcol]?(bkSets()[0]||null):((BOOK||[]).find(s=>s.id===bkset&&s.col===bkcol)||bkSets()[0]||null);
@@ -2337,9 +2337,11 @@ let py, buf='', last=0, total=0;
 const ready=(async()=>{py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});postMessage({t:'ready'})})().catch(e=>postMessage({t:'fail',s:String(e)}));
 function emit(s){buf+=s;total+=s.length;if(total>100000)throw new Error('Output limit reached');const n=Date.now();if(buf.length>3000||n-last>80){postMessage({t:'out',s:buf});buf='';last=n}}
 function flush(){if(buf){postMessage({t:'out',s:buf});buf=''}}
+let runN=0;
 onmessage=async e=>{await ready;if(!py)return;const {code,stdin,files}=e.data;
-if(files){const mods=[];for(const p in files){const parts=p.split('/');if(parts.length>1)py.FS.mkdirTree(parts.slice(0,-1).join('/'));py.FS.writeFile(p,files[p]);if(parts.length===1&&p.endsWith('.py'))mods.push(p.slice(0,-3))}
-py.runPython('import sys, importlib\nif "." not in sys.path: sys.path.insert(0, ".")\nimportlib.invalidate_caches()\nfor _m in '+JSON.stringify(mods)+': sys.modules.pop(_m, None)')}let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
+const dir='/home/pyodide/run'+(++runN);py.FS.mkdirTree(dir);py.FS.chdir(dir);
+if(files){const mods=[],base=py.FS.cwd().replace(/\\/$/,'')+'/';for(const p in files){const parts=p.split('/');if(parts.length>1)py.FS.mkdirTree(base+parts.slice(0,-1).join('/'));py.FS.writeFile(base+p,files[p]);if(parts.length===1&&p.endsWith('.py'))mods.push(p.slice(0,-3))}
+py.runPython('import sys, importlib\\nif "." not in sys.path: sys.path.insert(0, ".")\\nimportlib.invalidate_caches()\\nfor _m in '+JSON.stringify(mods)+': sys.modules.pop(_m, None)')}let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
 py.setStdout({write:b=>{emit(d1.decode(b,{stream:true}));return b.length}});
 py.setStderr({write:b=>{flush();postMessage({t:'serr',s:d2.decode(b,{stream:true})});return b.length}});
 py.setStdin({stdin:()=>{if(i<stdin.length){const l=stdin[i++];emit(l+'\\n');return l}return undefined}});
