@@ -5,12 +5,27 @@ New exercises are written by Claude and limited to the chapters you've studied.
 Your code runs right in the browser.
 
 ```
-app.py            Flask server: serves the page and the /api/generate endpoint
-prompts.py        The instructions sent to Claude (chapters, rules, themes)
-index.html        The whole practice page
-library.json      The practice library: 702 workbook projects, drills, project packs and Python docs exercises
-render.yaml       One-click setup for Render
+app.py                 Flask server: the page, the library, and the /api endpoints
+prompts.py             The instructions sent to Claude (new exercises, "Explain my error")
+storage.py             Sync codes and rate limits (PostgreSQL if DATABASE_URL is set, else SQLite)
+index.html             The whole practice page
+library.json           702 workbook projects, drills, project packs and Python docs exercises
+render.yaml            One-click setup for Render
+scripts/check_library.py   Runs every solution in the library and checks it
+tests/                 Server tests (pytest)
+.github/workflows/     tests.yml runs the checks on every push; keepalive.yml keeps the site awake
 ```
+
+## Features
+
+- **Code editor** with line numbers, Python colors, auto-indent and bracket matching. The line with an error is highlighted.
+- **Symbol bar** on phones: Tab, `:`, `( )`, `[ ]`, `{ }`, quotes and `=` one tap away.
+- **Explain my error**: after an error or a wrong answer, Claude gives a hint about what went wrong, without giving away the answer.
+- **Sync across devices**: turn on sync to get a code such as `K7QM-2XPA`, then enter it on your other devices.
+- **Review mistakes**: exercises you got wrong are collected in their own list until you solve them.
+- **Search and filters**: search the whole library, show only unsolved exercises, and jump to the next unsolved one.
+- **Stronger checking**: several test inputs for some exercises, required code (for example "use a for loop"), banned shortcuts, and a warning when the answer is typed in instead of worked out.
+- **Faster loading**: Python starts loading in the background, and the server compresses its responses.
 
 ## How it works
 
@@ -37,8 +52,31 @@ render.yaml       One-click setup for Render
 | `PER_IP_HOURLY` | `30` | New exercises one visitor can get per hour |
 | `DAILY_LIMIT` | `500` | New exercises for the whole site per day |
 
-The limits are kept in memory, so keep the start command at **one worker**
-(`--workers 1 --threads 8`). They reset when the server restarts.
+| `DATABASE_URL` | none | PostgreSQL URL. Keeps sync codes and limits through restarts |
+| `SQLITE_PATH` | `practice_lab.db` | SQLite file used when there is no `DATABASE_URL` |
+
+## Hosting tips
+
+- **Sync needs a database on Render.** The free web service wipes its disk on every restart and deploy,
+  so without `DATABASE_URL` sync codes are lost. In Render choose **New → PostgreSQL** (a free one
+  works to start), copy its **Internal Database URL**, and paste it as `DATABASE_URL` on the web service.
+  Free Render databases expire after a while; a paid one ($6+/month) does not.
+- **Slow first visit:** free sites sleep after 15 minutes without visitors. Either upgrade the web service
+  to the Starter plan, or use the keep-alive workflow: in GitHub go to **Settings → Secrets and variables →
+  Actions → Variables**, add `SITE_URL` (for example `https://python-practice-lab.onrender.com`), and the
+  workflow pings the site every 14 minutes. Free plans have a monthly hour limit, so check your usage.
+- **Your own domain:** in Render open the service → **Settings → Custom Domains**, add the domain, then
+  add the DNS record Render shows you at your domain registrar. HTTPS is set up for you.
+
+## Checks
+
+GitHub runs these on every push (see the **Actions** tab). Run them yourself before pushing:
+
+```bash
+pip install pytest
+python scripts/check_library.py
+pytest tests/
+```
 
 ## Run it on your computer
 

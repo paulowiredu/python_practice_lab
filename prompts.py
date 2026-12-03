@@ -166,3 +166,28 @@ def build_prompt(kind, chapter, limit, recent, level='any'):
         '"hint": "one short sentence"}',
     ]
     return '\n'.join(lines)
+
+
+def build_explain_prompt(task, code, problem, output, solution, chapter):
+    """Prompt for "Explain my error": a hint, never the answer."""
+    numbered = '\n'.join(f'{i:>3} | {line}' for i, line in enumerate(code.split('\n'), start=1))
+    parts = [
+        'You are a patient Python tutor helping a beginner who is working through '
+        f'"Python Crash Course" and has studied up to chapter {chapter}.',
+        '',
+        'Explain what went wrong in plain, friendly English, in at most 120 words. '
+        'Point to the line number when you can. Then give ONE hint that helps them fix it themselves.',
+        'Do NOT write out the corrected program and do NOT reveal the reference solution. '
+        'You may show at most one short line of code to illustrate syntax.',
+        'Plain text only, no markdown headings.',
+        '',
+        'TASK:', task,
+        '',
+        'THEIR CODE (with line numbers):', numbered,
+        '',
+        'WHAT HAPPENED:', problem,
+    ]
+    if output:
+        parts += ['', 'THEIR OUTPUT:', output]
+    parts += ['', 'REFERENCE SOLUTION (for your understanding only, never quote it):', solution]
+    return '\n'.join(parts)

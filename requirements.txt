@@ -1,3 +1,5 @@
 flask>=3.0,<4
 anthropic>=0.40
 gunicorn>=22
+flask-compress>=1.14
+psycopg[binary]>=3.1

@@ -4,7 +4,7 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
-    # One worker so the in-memory rate limits are shared; threads handle several visitors.
+    # Limits and sync codes live in the database, so more workers are safe on a paid plan.
     startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
     healthCheckPath: /api/health
     envVars:
@@ -18,3 +18,7 @@ services:
         value: "30"
       - key: DAILY_LIMIT
         value: "500"
+      # PostgreSQL connection string (Render Postgres "Internal Database URL").
+      # Without it, sync codes and limits are kept in SQLite and reset when the free server restarts.
+      - key: DATABASE_URL
+        sync: false
