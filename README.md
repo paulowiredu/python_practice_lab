@@ -19,9 +19,15 @@ tests/                 Server tests (pytest)
 ## Features
 
 - **Topic exercises**: 207 short exercises covering every section of chapters 2–11, in book order.
+- **Live input**: when your program calls `input()`, type the answer right in the output box, like a terminal.
+- **Debugger**: step forward and back through your code, see every variable change, the call stack and return values, set breakpoints, and watch expressions.
+- **Playground**: free coding with several files (main.py, helper modules, data files), open from your device and download.
+- **Editor tools**: autocomplete, find and replace, go to line, comment lines, text size, light or dark theme, and a live syntax check.
 - **Code editor** with line numbers, Python colors, auto-indent and bracket matching. The line with an error is highlighted.
 - **Symbol bar** on phones: Tab, `:`, `( )`, `[ ]`, `{ }`, quotes and `=` one tap away.
 - **Explain my error**: after an error or a wrong answer, Claude gives a hint about what went wrong, without giving away the answer.
+- **Email sign-in**: enter your email, get a 6-digit code (or a link), and your progress is saved to your account on every device.
+- **Light and dark mode**: the moon/sun button switches between automatic, light and dark.
 - **Sync across devices**: turn on sync to get a code such as `K7QM-2XPA`, then enter it on your other devices.
 - **Review mistakes**: exercises you got wrong are collected in their own list until you solve them.
 - **Search and filters**: search the whole library, show only unsolved exercises, and jump to the next unsolved one.
@@ -55,6 +61,22 @@ tests/                 Server tests (pytest)
 
 | `DATABASE_URL` | none | PostgreSQL URL. Keeps sync codes and limits through restarts |
 | `SQLITE_PATH` | `practice_lab.db` | SQLite file used when there is no `DATABASE_URL` |
+
+## Email sign-in
+
+Sign-in codes are sent through an email service's web API, because Render's free plan blocks the normal email (SMTP) ports.
+
+1. Make a free account at [brevo.com](https://www.brevo.com) (300 emails a day).
+2. In Brevo, add and verify the address the emails will come from (**Senders, domains & dedicated IPs → Senders**).
+3. Create an API key (**SMTP & API → API keys**).
+4. In Render, add these environment variables, then save and deploy:
+   - `BREVO_API_KEY`: the key
+   - `EMAIL_FROM`: the verified sender address
+   - `SITE_URL`: your site address, e.g. `https://python-practice-lab.onrender.com`
+5. Open `/api/health`. It should show `"email_login": true`.
+
+Prefer Resend? Set `RESEND_API_KEY` instead of `BREVO_API_KEY` (Resend needs a verified domain).
+Accounts are stored in your database, so set `DATABASE_URL` too.
 
 ## Hosting tips
 

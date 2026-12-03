@@ -112,6 +112,58 @@ details.in{margin-top:10px}details.in summary{cursor:pointer;font-weight:700;min
 pre{overflow-x:auto;margin:0}
 #out{background:#000;color:#d7ffe9;border:2px solid var(--line);padding:12px;min-height:110px;max-height:380px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.5}
 #out .err{color:#ff9db4}#out .sys{color:#7fdcb0}
+.edbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.edbar button{min-height:36px;padding:0 10px;font:600 13px "Schibsted Grotesk",sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.edbar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ed{--edfs:15px}.ed .CodeMirror{font-size:var(--edfs)}
+.ed .cm-bp{width:16px}.bp-dot{color:#ff4d6d;font-size:13px;line-height:1.55;text-align:center;cursor:pointer}
+.ed .CodeMirror-gutter-wrapper{cursor:pointer}
+.ed .CodeMirror-activeline-background{background:rgba(61,220,151,.07)}
+.ed .cm-dbgline{background:rgba(255,213,74,.28)!important;outline:1px solid #ffd54a}
+.ed .cm-dbgframe{background:rgba(127,220,255,.18)!important}
+.ed .cm-lintline{text-decoration:underline wavy #ff6b8a;text-decoration-skip-ink:none}
+.lintmsg{margin:6px 0 0;padding:6px 10px;border-left:4px solid #ff6b8a;background:rgba(255,107,138,.1);font:14px "JetBrains Mono",ui-monospace,monospace}
+.CodeMirror-hints{position:absolute;z-index:50;list-style:none;margin:0;padding:2px;background:#0d2219;border:1.5px solid #3ddc97;font:14px "JetBrains Mono",ui-monospace,monospace;max-height:16em;overflow-y:auto;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.CodeMirror-hint{margin:0;padding:3px 8px;white-space:pre;color:#d7ffe9;cursor:pointer}
+li.CodeMirror-hint-active{background:#3ddc97;color:#04140c}
+.CodeMirror-dialog{position:absolute;left:0;right:0;background:#0d2219;color:#d7ffe9;z-index:15;padding:6px 10px;overflow:hidden;font:14px "Schibsted Grotesk",sans-serif}
+.CodeMirror-dialog-top{border-bottom:1.5px solid #3ddc97;top:0}.CodeMirror-dialog-bottom{border-top:1.5px solid #3ddc97;bottom:0}
+.CodeMirror-dialog input{border:none;outline:none;background:transparent;width:16em;color:inherit;font-family:"JetBrains Mono",monospace;border-bottom:1px solid #3ddc97}
+.CodeMirror-dialog button{font-size:80%}
+.ed .cm-searching{background:rgba(255,213,74,.35)}
+.ed.ed-light .CodeMirror{background:#fbfdfb;color:#1b2a22}.ed.ed-light .CodeMirror-gutters{background:#eef4f0;border-right:1px solid #cfe0d6}
+.ed.ed-light .CodeMirror-linenumber{color:#6b8a79}.ed.ed-light .CodeMirror-cursor{border-left:2px solid #0b6b45}
+.ed.ed-light .CodeMirror-selected,.ed.ed-light .CodeMirror-focused .CodeMirror-selected{background:#cdebdc}
+.ed.ed-light .cm-keyword{color:#b0124d}.ed.ed-light .cm-def{color:#0b5fa5}.ed.ed-light .cm-string,.ed.ed-light .cm-string-2{color:#8a5300}.ed.ed-light .cm-number{color:#6a3fc1}
+.ed.ed-light .cm-comment{color:#6b7f74}.ed.ed-light .cm-builtin{color:#0b6b45}.ed.ed-light .cm-variable-2{color:#155e86}.ed.ed-light .cm-operator,.ed.ed-light .cm-property{color:#1b2a22}
+.ed.ed-light .CodeMirror-matchingbracket{color:#000!important;background:#cdebdc;outline:1px solid #0b6b45}.ed.ed-light .CodeMirror-activeline-background{background:#f0f7f3}
+.dbgbtn{border-color:#ffd54a}
+.dbg{margin:12px 0;border:2px solid #ffd54a;padding:10px;background:rgba(255,213,74,.05)}
+.dbgbar{display:flex;flex-wrap:wrap;gap:6px}
+.dbgbar button{min-height:40px;padding:0 10px;font:600 14px "Schibsted Grotesk",sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.dbgbar button.pri{background:#ffd54a;color:#1b1400;border-color:#ffd54a}.dbgbar button:disabled{opacity:.4;cursor:default}
+.dbgbar .stopdbg{margin-left:auto}
+#dbg-pos{width:100%;margin:10px 0 4px;accent-color:#ffd54a}
+.dbg-info{margin:4px 0 8px}.dbg-code{margin-top:4px}.dbg-exc{color:#ff9db4;font-weight:700}
+.dbg-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+@media (max-width:760px){.dbg-grid{grid-template-columns:1fr}}
+.dbg h4{margin:6px 0;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+table.vars{width:100%;border-collapse:collapse;font-size:14px}
+table.vars td,table.vars th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+table.vars td code{white-space:pre-wrap;word-break:break-word}table.vars .ty{color:var(--mut);font-size:12px}
+table.vars tr.chg td{background:rgba(255,213,74,.18)}
+ol.stack{list-style:none;padding:0;margin:0}ol.stack button{width:100%;text-align:left;min-height:34px;margin:0 0 4px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+ol.stack button[aria-pressed=true]{border-color:#ffd54a;background:rgba(255,213,74,.15)}
+.dbg .x,.files .x{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-width:32px;min-height:32px;cursor:pointer}
+.files .x.warn{border-color:#ff6b8a;color:#ff6b8a}
+#dbg-watch .row input{flex:1 1 140px;min-height:38px;font:14px "JetBrains Mono",monospace;padding:0 8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.files .file{display:inline-flex;gap:2px}.files .file>button:first-child{min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px "JetBrains Mono",monospace;cursor:pointer}
+.files .file.on>button:first-child{background:var(--ink);color:var(--bg)}
+#pg-ask input{flex:1 1 180px;min-height:40px;font:15px "JetBrains Mono",monospace;padding:0 8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.pgmode #next,.pgmode #done,.pgmode #showsol,.pgmode #sol,.pgmode #check,.pgmode #reset,.pgmode #bknav,.pgmode #checkmsg{display:none!important}
+
+#out input.livein{background:transparent;color:#fff;border:0;border-bottom:2px solid #39d98a;font:inherit;padding:0 2px;min-width:8ch;width:60%;outline:none;caret-color:#39d98a}#out input.livein:disabled{opacity:.6}
 .status{font-size:14px;color:var(--mut);min-height:22px;margin:6px 0}
 .sol{background:var(--pink);border:2px solid var(--line);margin-top:14px;padding:14px}
 .sol h3{margin:0 0 8px;font-size:18px}
@@ -124,14 +176,172 @@ h3.sec{font-size:24px;margin:0 0 12px}
 footer{font-size:14px;color:var(--mut)}
 footer a{color:inherit}
 @media(prefers-reduced-motion:no-preference){.work{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+/* ===== UI refresh ===== */
+:root{--line2:light-dark(#d5e2da,#1d3d2e);--card:light-dark(#ffffff,#061a11);--page:light-dark(#f4f8f5,#020d08);--r:12px;--sh:0 1px 2px rgba(10,40,25,.06),0 6px 20px rgba(10,40,25,.06)}
+body{background:var(--page)}
+.band{padding:18px max(3vw,12px)}
+.appbar{position:sticky;top:0;z-index:30;background:light-dark(rgba(255,255,255,.92),rgba(4,20,13,.92));backdrop-filter:blur(10px);border-bottom:1px solid var(--line2);padding:0 max(3vw,12px)}
+.appbar .wrap{display:flex;align-items:center;gap:8px 20px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--em);color:#04140d;font:800 14px "JetBrains Mono",monospace}
+.appbar h1{font-size:19px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.appbar .tabs{border:0;margin:0;gap:4px;flex:1 1 auto;padding:6px 0}
+.appbar .tab{min-height:38px;padding:0 14px;border:0;border-radius:999px;font:600 15px "Schibsted Grotesk",sans-serif;color:var(--mut);margin:0}
+.appbar .tab:hover{background:var(--soft);color:var(--ink)}
+.appbar .tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tally{border:0;border-radius:999px;background:var(--em);color:#04140d;padding:7px 14px;font-size:14px}
+@media(max-width:720px){.appbar .wrap{min-height:52px;gap:0 10px}.appbar h1{font-size:17px}.appbar .tabs{order:3;flex-basis:100%;overflow-x:auto;padding:0 0 8px}.tally{margin-left:auto;padding:5px 11px}}
+main.band{padding-top:16px}
+.ctl{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:10px 14px;margin:0 0 8px;box-shadow:var(--sh)}
+.seg{border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.seg button{min-height:38px;font-size:14px}.seg button+button{border-left:1px solid var(--line2)}
+.upto{font-size:14px;color:var(--mut)}.upto select,.bknav select{min-height:38px;border:1px solid var(--line2);border-radius:9px;font-size:15px;background:var(--card)}
+.srcnote{margin:4px 2px 12px;font-size:13.5px}
+#colseg{border:1px solid var(--line2);border-radius:var(--r);background:var(--card);padding:4px;gap:4px;box-shadow:var(--sh)}
+#colseg button{border:0!important;border-radius:9px;min-height:36px;font-size:14px}
+.libtools input[type=search]{min-height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--card)}
+.chips{gap:6px;padding:2px 0 8px}
+.chip{min-height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--card);font-size:13.5px}
+.chip[aria-pressed=true]{background:var(--em);border-color:var(--em);color:#04140d}
+.work{border:0;gap:16px;margin-top:6px}
+.task,.ide{background:var(--card);border:1px solid var(--line2)!important;border-radius:var(--r);box-shadow:var(--sh);padding:clamp(14px,2vw,22px)}
+@media(min-width:960px){.work{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.task{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}}
+.meta span{border:1px solid var(--line2);border-radius:999px;padding:1px 10px;font-size:12.5px}
+.meta .lv{color:#04140d}
+h2{font-size:clamp(22px,2.6vw,28px);margin:6px 0 10px}
+.btn{min-height:40px;padding:0 15px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:14.5px;font-weight:700;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--soft);border-color:var(--em)}
+.btn.pri{background:var(--em);border-color:var(--em);color:#04140d}.btn.pri:hover{filter:brightness(1.06)}
+.btn.ghost{border-style:dashed;color:var(--mut)}
+.btn.sq{min-width:40px;padding:0}
+.btn.pk{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.taskacts{margin-top:16px}
+.bknav{gap:6px}.bknav select{flex:1 1 160px}
+pre.sample{border:1px solid var(--line2);border-radius:10px}
+.note{border-left-width:3px}
+.sol{border:1px solid var(--line2);border-radius:var(--r)}
+.sol pre{border-radius:10px}
+.ide{background:var(--card)!important;display:flex;flex-direction:column}
+.idehead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.fname{font:600 13px "JetBrains Mono",monospace;color:var(--mut);background:var(--soft);border:1px solid var(--line2);border-radius:8px;padding:5px 10px;white-space:pre}
+.edbar{margin:0;gap:6px;align-items:center}
+.edbar>button,.more>summary{min-height:34px;padding:0 11px;border:1px solid var(--line2);border-radius:9px;background:var(--card);color:var(--ink);font:600 13px "Schibsted Grotesk",sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+.more{position:relative}.more>summary{list-style:none}.more>summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:220px;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;flex-direction:column}
+.more .mi{all:unset;box-sizing:border-box;padding:9px 12px;border-radius:8px;font:600 14px "Schibsted Grotesk",sans-serif;color:var(--ink);cursor:pointer}
+.more .mi:hover,.more .mi:focus-visible{background:var(--soft)}
+.more .mi[aria-pressed=true]::after{content:"  ✓";color:var(--em)}
+.mi-row{display:flex;align-items:center;gap:6px;padding:6px 12px;font:600 14px "Schibsted Grotesk",sans-serif;color:var(--mut)}.mi-row span{flex:1}
+.mi-row button{min-width:38px;min-height:32px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.ed .CodeMirror{border:1px solid #173326;border-radius:10px;overflow:hidden}
+.ed textarea{border-radius:10px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0}
+.actions .kbd{order:9;margin-left:auto;font-size:12px;color:var(--mut)}
+.actions #run{min-width:96px}
+.dbgbtn{border-color:#e7c43c!important}
+.outhead{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}
+.outhead>span{font:700 12px "Schibsted Grotesk",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.outhead .status{margin:0;font-size:13px}
+#out{border:1px solid #173326;border-radius:10px;background:#06120c;min-height:120px;margin:0}
+.check{border-radius:10px;border-width:1px}
+.explain{border-radius:10px;border-width:1px}
+details.in{margin-top:12px}details.in summary{font-size:14px;color:var(--mut)}
+.lintmsg{border-radius:0 8px 8px 0}
+.dbg{border-radius:var(--r);border-width:1px;background:light-dark(#fffbea,#141102)}
+.dbgbar button{border:1px solid var(--line2);border-radius:9px;min-height:36px;font-size:13.5px}
+.symbar{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 0 4px;margin:8px 0 0;scrollbar-width:none}
+.symbar::-webkit-scrollbar{display:none}
+.symbar button{flex:none;min-width:42px;min-height:40px;border:1px solid var(--line2);border-radius:9px;background:var(--soft);font-size:15px}
+.progsec{margin-top:28px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:clamp(14px,2vw,22px);box-shadow:var(--sh)}
+h3.sec{font-size:20px}
+.prog{display:block}
+.pgroup{margin:0 0 14px}.pgroup h4{margin:0 0 8px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px}
+.tiles .prow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name num" "bar bar";gap:6px 8px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:14px}
+.tiles .prow>span:first-child{grid-area:name}.tiles .prow b{grid-area:num;font-size:13px}.tiles .prow .bar{grid-area:bar;width:100%}
+.prow .bar{height:6px;border-radius:99px;overflow:hidden;border:0;background:var(--soft)}.prow .bar i{display:block;height:100%;background:var(--em);border-radius:99px}
+.sync{border:1px solid var(--line2);border-radius:10px}
+footer{padding-bottom:30px}footer p{max-width:110ch}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+html{scroll-padding-top:84px}
+.edbar .more .mi[aria-pressed=true]{background:none;color:var(--ink)}
+ol.stack button{border:1px solid var(--line2);border-radius:9px;padding:0 10px}
+table.vars td,table.vars th{border-bottom:1px solid var(--line2)}
+#dbg-watch .row input,#pg-ask input,.sync input[type=text]{border:1px solid var(--line2);border-radius:9px}
+.dbg .x,.files .x{border:1px solid var(--line2);border-radius:8px}
+.files .file>button:first-child{border:1px solid var(--line2);border-radius:9px}
+.dbg-side .task .dbg{margin:0 0 14px}
+.dbg-side .task>*:not(.dbg){opacity:.45}
+.dbg-side .task .dbg-grid{grid-template-columns:1fr}
+.dbg-side .task{max-height:calc(100vh - 92px)}
+.ide>*{order:6}.ide>.idehead{order:1}.ide>.ed{order:2}.ide>.lintmsg{order:3}.ide>.symbar{order:4}.ide>.actions{order:5}
+.outhead>span{flex:none}.outhead{flex-wrap:wrap}
+.ctl .seg{flex:1 1 320px;max-width:460px}.ctl .seg button{flex:1 1 0}
+@media(max-width:720px){.ctl{gap:8px 14px}.ctl .seg{flex-basis:100%;max-width:none}.ctl .upto{flex:1 1 100%;gap:8px}.ctl .upto select{flex:1 1 auto;min-width:120px}.appbar .tab{padding:0 10px;font-size:14px;min-height:34px}}
+@media(pointer:coarse),(max-width:720px){.actions .kbd{display:none}.actions .btn{flex:1 1 auto}}
+
+/* ===== account + theme ===== */
+.barright{display:flex;align-items:center;gap:8px;margin-left:auto}
+.iconbtn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center}
+.iconbtn:hover{border-color:var(--em)}
+.acctbtn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:700 14px "Schibsted Grotesk",sans-serif;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acctbtn.on::before{content:"● ";color:var(--em)}
+.acctbtn:hover{border-color:var(--em)}
+@media(max-width:720px){.barright{gap:6px}.acctbtn{min-height:34px;padding:0 10px;font-size:13px;max-width:130px}.iconbtn{width:34px;height:34px}}
+dialog.signin{width:min(440px,calc(100vw - 28px));border:1px solid var(--line2);border-radius:18px;padding:26px 24px 18px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+dialog.signin::backdrop{background:rgba(2,13,8,.55);backdrop-filter:blur(3px)}
+dialog.signin h2{margin:12px 0 6px}
+dialog.signin p{margin:0 0 12px;color:var(--mut)}dialog.signin p b{color:var(--ink)}
+dialog.signin input{width:100%;min-height:48px;border:1px solid var(--line2);border-radius:12px;padding:0 14px;font:17px "Schibsted Grotesk",sans-serif;background:var(--bg);color:var(--ink);margin:4px 0 12px}
+dialog.signin input:focus{outline:2px solid var(--em);border-color:var(--em)}
+#si-code{font:600 26px "JetBrains Mono",monospace;letter-spacing:.35em;text-align:center}
+.btn.wide{width:100%;min-height:48px;font-size:16px}
+.linkbtn{all:unset;display:block;margin:12px auto 0;color:var(--mut);font:600 14px "Schibsted Grotesk",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.si-links{display:flex;justify-content:center;gap:18px}.si-links .linkbtn{margin:12px 0 0}
+.si-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font-size:20px;cursor:pointer}
+.si-msg{min-height:20px;margin:10px 0 0!important;font-size:14px;text-align:center}.si-msg.bad{color:#d6335b}
+:root[data-theme=dark] .si-msg.bad{color:#ff9db4}
+.appbar{color:var(--ink)}
+@media(max-width:560px){.appbar h1{display:none}.acctbtn{max-width:120px}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <div><h1>Python Practice Lab</h1>
-  <p>Unlimited exercises and projects for every chapter of <i>Python Crash Course</i>, each one new. Write the code, run it here, and open the solution if you get stuck.</p></div>
-  <div class="tally" id="tally">0 solved</div>
+<header class="appbar"><div class="wrap">
+  <div class="brand"><span class="logo" aria-hidden="true">&gt;_</span><h1>Python Practice Lab</h1></div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="t-ex" aria-selected="true">Exercises</button>
+    <button class="tab" role="tab" id="t-pj" aria-selected="false">Projects</button>
+    <button class="tab" role="tab" id="t-bk" aria-selected="false">Practice library</button>
+    <button class="tab" role="tab" id="t-pg" aria-selected="false">Playground</button>
+  </nav>
+  <div class="barright"><button class="iconbtn" id="themebtn" aria-label="Theme">☀</button><button class="acctbtn" id="acctbtn" hidden>Sign in</button><div class="tally" id="tally">0 solved</div></div>
 </div></header>
+<dialog class="signin" id="signin" aria-labelledby="si-title">
+  <button class="si-x" id="si-close" aria-label="Close">×</button>
+  <div class="logo" aria-hidden="true">&gt;_</div>
+  <h2 id="si-title">Save your progress</h2>
+  <div id="si-email-step">
+    <p>Sign in with your email and your progress follows you to any device. We'll email you a 6-digit code. No password needed.</p>
+    <label class="lab" for="si-email">Email</label>
+    <input type="email" id="si-email" autocomplete="email" inputmode="email" placeholder="you@example.com" spellcheck="false">
+    <button class="btn pri wide" id="si-send">Email me a code</button>
+    <button class="linkbtn" id="si-skip" hidden>Continue without signing in</button>
+  </div>
+  <div id="si-code-step" hidden>
+    <p>We sent a code to <b id="si-to"></b>. Type it below, or tap the link in the email. Check your spam folder if it doesn't arrive in a minute.</p>
+    <label class="lab" for="si-code">6-digit code</label>
+    <input type="text" id="si-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+    <button class="btn pri wide" id="si-verify">Sign in</button>
+    <div class="si-links"><button class="linkbtn" id="si-resend">Send a new code</button><button class="linkbtn" id="si-back">Use a different email</button></div>
+  </div>
+  <div id="si-done-step" hidden>
+    <p>You're signed in as <b id="si-who"></b>. Your progress is saved to your account and synced on every device where you sign in.</p>
+    <button class="btn pri wide" id="si-ok">Done</button>
+    <button class="linkbtn" id="si-out">Sign out</button>
+  </div>
+  <p class="si-msg" id="si-msg" role="status"></p>
+</dialog>
 
 <main class="band"><div class="wrap">
   <div class="ctl" id="ctl">
@@ -147,11 +357,6 @@ footer a{color:inherit}
     </label>
   </div>
   <p class="srcnote" id="srcnote"></p>
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="t-ex" aria-selected="true">Exercises</button>
-    <button class="tab" role="tab" id="t-pj" aria-selected="false">Projects</button>
-    <button class="tab" role="tab" id="t-bk" aria-selected="false">Practice library</button>
-  </div>
   <div class="seg" id="colseg" role="group" aria-label="Collection" hidden></div>
   <div class="libtools" id="libtools" hidden>
     <input type="search" id="bksearch" placeholder="Search the whole library (e.g. dictionary, while, json)" aria-label="Search the library" autocomplete="off">
@@ -162,19 +367,17 @@ footer a{color:inherit}
   <section class="work" id="work">
     <div class="task">
       <div class="bknav" id="bknav" hidden>
-        <button class="btn" id="prev">← Previous</button>
+        <button class="btn sq" id="prev" aria-label="Previous">←</button>
+        <select id="bkjump" aria-label="Jump to an exercise"></select>
         <button class="btn" id="nextun">Next unsolved →</button>
-        <select id="bkjump" aria-label="Jump to a project"></select>
       </div>
       <div class="meta" id="meta"></div>
       <h2 id="title">Loading…</h2>
       <div class="prompt" id="prompt"></div>
-      <div class="row">
+      <div class="row taskacts">
         <button class="btn pri" id="next">New exercise →</button>
         <button class="btn" id="done">Mark as solved</button>
-      </div>
-      <div class="row">
-        <button class="btn pk" id="showsol">Show solution</button>
+        <button class="btn ghost" id="showsol">Show solution</button>
       </div>
       <div class="sol" id="sol" hidden>
         <h3>Solution</h3>
@@ -188,31 +391,53 @@ footer a{color:inherit}
       </div>
     </div>
     <div class="ide">
-      <label class="lab" for="code">Your code <small>Tab indents · Ctrl/⌘ + Enter runs</small></label>
+      <div class="idehead">
+        <span class="fname" id="fname">main.py</span>
+        <div class="edbar" id="edbar" role="toolbar" aria-label="Editor tools"><button id="ed-find" title="Find (Ctrl+F)">Find</button><button id="ed-replace" title="Replace (Shift+Ctrl+F)">Replace</button><details class="more" id="edmore"><summary>More ▾</summary><div class="menu" role="menu"><button id="reset" class="mi">Reset code</button><button class="mi" id="ed-open" title="Open a .py file from your device">Open</button><button class="mi" id="ed-dl" title="Download your code as a .py file">Download</button><button class="mi" id="ed-goto" title="Go to line (Alt+G)">Go to line</button><button class="mi" id="ed-comment" title="Comment or uncomment lines (Ctrl+/)"># Comment</button><button class="mi" id="ed-ac" aria-pressed="true" title="Suggestions while you type (Ctrl+Space)">Autocomplete</button><button class="mi" id="ed-theme">Light</button><div class="mi-row"><span>Text size</span><button id="ed-smaller" aria-label="Smaller text">A−</button><button id="ed-bigger" aria-label="Bigger text">A+</button></div></div></details><input type="file" id="openfile" accept=".py,.txt,.json,.csv,.md,text/plain" hidden></div>
+      </div>
       <div class="ed"><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+      <div class="lintmsg" id="lintmsg" role="status" hidden></div>
+      <div class="actions">
+        <span class="kbd">Ctrl + Enter runs</span>
+        <button class="btn pri" id="run">▶ Run</button>
+        <button class="btn dbgbtn" id="debug" title="Step through your code line by line">Debug</button>
+        <button class="btn" id="stop" disabled>Stop</button>
+        <button class="btn pk" id="check">Check my answer</button>
+      </div>
       <div class="symbar" id="symbar" aria-label="Insert a symbol">
         <button data-ins="    " aria-label="Indent">Tab</button><button data-ins=":">:</button><button data-ins="()">( )</button><button data-ins="[]">[ ]</button><button data-ins="{}">{ }</button><button data-ins="''">' '</button><button data-ins='""'>" "</button><button data-ins="=">=</button><button data-ins="==">==</button><button data-ins="#">#</button><button data-ins=".">.</button><button data-ins="_">_</button><button data-ins=",">,</button><button data-ins="<">&lt;</button><button data-ins=">">&gt;</button><button data-ins="+">+</button><button data-ins="-">-</button><button data-ins="*">*</button><button data-ins="/">/</button><button data-ins="%">%</button><button data-ins='f""'>f""</button>
       </div>
-      <details class="in" id="indet">
-        <summary>Program input (for <code>input()</code>)</summary>
-        <label class="lab" for="stdin"><span>One line per <code>input()</code> call</span></label>
-        <textarea id="stdin" spellcheck="false" autocapitalize="off"></textarea>
-      </details>
-      <div class="row">
-        <button class="btn pri" id="run">▶ Run</button>
-        <button class="btn" id="stop" disabled>Stop</button>
-        <button class="btn" id="reset">Reset code</button>
-        <button class="btn pk" id="check">Check my answer</button>
-      </div>
-      <div class="status" id="status">Python runs right in your browser. The first run downloads it (about 10 MB).</div>
+      <div class="outhead"><span>Output</span><div class="status" id="status">Python runs right in your browser. The first run downloads it (about 10 MB).</div></div>
+      <pre id="out" aria-live="polite"></pre>
       <div class="check" id="checkmsg" role="status" hidden></div>
       <div class="row" id="explainrow" hidden><button class="btn" id="explain">Explain my error</button></div>
       <div class="explain" id="explainout" aria-live="polite" hidden></div>
-      <pre id="out" aria-live="polite"></pre>
+      <details class="in" id="indet">
+        <summary>Answers typed ahead (optional)</summary>
+        <label class="lab" for="stdin"><span>When your program calls <code>input()</code>, you can type the answer right in the output box. Lines here are used first, one per <code>input()</code>. Check my answer uses them too.</span></label>
+        <textarea id="stdin" spellcheck="false" autocapitalize="off"></textarea>
+      </details>
+      <div class="dbg" id="dbg" hidden>
+        <div class="dbgbar" id="dbgbar" role="toolbar" aria-label="Debugger controls">
+          <button data-s="first" id="dbg-first" title="Go to the first step">⏮</button>
+          <button data-s="rcont" id="dbg-rcont" title="Back to the previous breakpoint (Shift+F5)">◀◀</button>
+          <button data-s="back" id="dbg-back" title="Step back">◀ Back</button>
+          <button data-s="into" id="dbg-into" class="pri" title="Step into (F11)">Step ▶</button>
+          <button data-s="over" id="dbg-over" title="Step over a function call (F10)">Step over</button>
+          <button data-s="out" id="dbg-out" title="Run until this function returns (Shift+F11)">Step out</button>
+          <button data-s="cont" id="dbg-cont" title="Continue to the next breakpoint (F5)">Continue ▶▶</button>
+          <button data-s="end" id="dbg-end" title="Go to the last step">⏭</button>
+          <button id="dbg-stop" class="stopdbg">Stop debugging</button>
+        </div>
+        <input type="range" id="dbg-pos" min="0" max="0" value="0" aria-label="Step">
+        <div class="dbg-info" id="dbg-info"></div>
+        <div class="dbg-grid"><div id="dbg-vars"></div><div><div id="dbg-stack"></div><div id="dbg-watch"></div></div></div>
+        <p class="small">Click a line number to set a breakpoint (red dot). Keys: F11 step, F10 step over, Shift+F11 step out, F5 continue.</p>
+      </div>
     </div>
   </section>
 
-  <section style="margin-top:36px">
+  <section class="progsec">
     <h3 class="sec">Your progress</h3>
     <div class="prog" id="prog"></div>
     <div class="sync" id="sync"></div>
@@ -221,13 +446,20 @@ footer a{color:inherit}
 </div></main>
 
 <footer class="band"><div class="wrap">
-  <p>Topics follow <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Practice library tab has 702 items in four collections: workbook projects (chapters 2–6), practice drills (your lists, for loops, if and dictionary folders plus new drills for chapters 7–11), project packs (your list projects plus new packs for chapters 6–11) and Python docs (every topic in the official Python tutorial that the book doesn't cover). Every solution has been run and tested. The Projects tab adds browser-friendly versions of Part II (Alien Invasion, data visualization, APIs and Learning Log). The full versions need pygame, Matplotlib, Plotly or Django installed on your computer. With "New from Claude", every exercise and project is written fresh, using only the chapters you've studied, and its solution is test-run before you see it. "Built-in" uses 102 templates with new names and numbers each time, and loads instantly. Python runs on <a href="https://pyodide.org">Pyodide</a>. Files you create live in a temporary in-browser folder.</p>
+  <p><b>Python Practice Lab</b> · practice for <i>Python Crash Course</i> (3rd edition) by Eric Matthes, chapters 2–11. The Practice library has 909 tested items in five collections: topic exercises for every section of chapters 2–11, workbook projects, practice drills, project packs, and Python docs topics the book doesn't cover. Exercises and Projects are written fresh by Claude (or built in), using only the chapters you've studied. Python runs in your browser with <a href="https://pyodide.org">Pyodide</a>.</p>
 </div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/lib/codemirror.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/mode/python/python.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/hint/show-hint.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/dialog/dialog.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/search/searchcursor.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/search/search.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/search/jump-to-line.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/comment/comment.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.18/addon/selection/active-line.min.js"></script>
 <script>
 {
 /* ---------- helpers ---------- */
@@ -2090,7 +2322,8 @@ const sampleP=(async()=>{
   sample=s;renderSrc();return s})();
 
 function renderSrc(){
-  $('ctl').hidden=mode==='bk';
+  $('ctl').hidden=mode==='bk'||mode==='pg';
+  if(mode==='pg'){$('srcnote').textContent='Free coding with as many files as you like. Nothing here is checked or graded.';return}
   if(mode==='bk'){const s=bkSet();$('srcnote').textContent=s?s.intro+(VIRT[bkcol]?'':' Work through them in order, or jump to any item from the list.'):'Loading the practice library…';return}
   const off=sample===null,s=off?'bi':src;
   $('s-ai').disabled=off;$('s-ai').setAttribute('aria-pressed',String(s==='ai'));$('s-bi').setAttribute('aria-pressed',String(s==='bi'));
@@ -2098,6 +2331,7 @@ function renderSrc(){
 }
 function renderUpto(){$('upto').innerHTML=CH.map(c=>`<option value="${c.n}"${c.n===upto?' selected':''}>Chapter ${c.n}</option>`).join('')}
 function renderChips(){
+  if(mode==='pg'){$('chips').innerHTML='';return}
   if(mode==='bk'){const cs=bkSet();$('chips').innerHTML=bkSets().map(s=>`<button class="chip" data-k="${esc(s.id)}" aria-pressed="${!!cs&&s.id===cs.id}">${esc(bkShort(s))} · ${doneIn(s)}/${s.items.length}</button>`).join('');return}
   const items=mode==='ex'?[['mix',`Mixed (Ch 2–${upto})`,0],...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`,c.n])]:[['any',src==='ai'?'New project':'Surprise me',0],...PJ.map((p,i)=>['p'+i,`${p.name} · Ch ${p.req}+`,p.req])];
   const sel=mode==='ex'?topic:ptopic;
@@ -2115,32 +2349,39 @@ function mergeState(o){if(!o||typeof o!=='object')return false;let ch=false;
 function storeLocal(){store.set('ppl-solved',solved);store.set('ppl-bkdone',bkdone);store.set('ppl-review',review)}
 function persist(replace){storeLocal();if(replace)syncReplace=true;scheduleSync()}
 function afterMerge(){storeLocal();renderProg();if(mode==='bk'){renderCols();renderChips();renderBkNav()}}
-function scheduleSync(){if(!syncMode||(syncMode==='server'&&!syncCode))return;clearTimeout(syncT);syncT=setTimeout(pushSync,1200)}
+function scheduleSync(){if(!syncMode||(syncMode==='server'&&!syncCode))return;if(syncMode==='account'&&!acct)return;clearTimeout(syncT);syncT=setTimeout(pushSync,1200)}
 async function pushSync(){if(syncBusy){syncAgain=true;return}syncBusy=true;const replace=syncReplace;syncReplace=false;
   try{
     if(syncMode==='claude'&&dbRef){await dbRef.set(progressState());syncNote='Saved to your Claude account.'}
+    else if(syncMode==='account'&&acct){const r=await fetch('/api/me/progress',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+acct.session},body:JSON.stringify({state:progressState(),replace})});
+      const j=await r.json().catch(()=>({}));if(r.status===401){signedOut('You were signed out. Sign in again to keep saving to your account.');return}if(!r.ok)throw new Error(j.error||'Saving failed.');
+      if(j.state&&mergeState(j.state))afterMerge();syncNote='Saved to your account just now.'}
     else if(syncMode==='server'){const r=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:syncCode||null,state:progressState(),replace})});
       const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Sync failed.');
       if(j.code&&j.code!==syncCode){syncCode=j.code;store.set('ppl-synccode',syncCode)}
       if(j.state&&mergeState(j.state))afterMerge();syncNote='Synced just now.'}
-  }catch(e){syncNote=(e&&e.message&&syncMode==='server'?e.message+' ':'')+'Your progress is still saved on this device.'}
+  }catch(e){syncNote=(e&&e.message&&syncMode!=='claude'?e.message+' ':'')+'Your progress is still saved on this device.'}
   finally{syncBusy=false;renderSync();if(syncAgain){syncAgain=false;scheduleSync()}}}
 async function useSyncCode(code){code=String(code||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');if(!code)return;
   try{const r=await fetch('/api/sync/'+encodeURIComponent(code));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'That code was not found.');
     syncCode=code;store.set('ppl-synccode',syncCode);if(mergeState(j.state))afterMerge();syncNote='Connected. This device now syncs with that code.';pushSync()}
   catch(e){syncNote=e.message||'Could not use that code.';renderSync()}}
-function renderSync(){const el=$('sync');let h='';
+function renderSync(){const el=$('sync');let h='';renderAcct();
+  if(syncMode==='account'&&acct)h+=`<p><b>Signed in as ${esc(acct.email)}.</b> Your progress is saved to your account, so it follows you to any device where you sign in.</p><div class="row"><button class="btn" id="signout">Sign out</button></div>`;
+  else if(syncMode==='server'&&emailLogin)h+=`<p><b>Save your progress with your email.</b> Sign in on any device to pick up where you left off. No password needed.</p><div class="row"><button class="btn pri" id="signin2">Sign in with email</button></div>`;
   if(syncMode==='claude')h+=`<p><b>Synced to your Claude account.</b> Your progress follows you to any device where you open this page in Claude.</p>`;
-  else if(syncMode==='server'){
+  else if(syncMode==='server'){h+=emailLogin?'<details class="hint"><summary>Or use a sync code instead</summary>':'';
     if(syncCode)h+=`<p><b>Sync is on.</b> Your sync code is <code>${esc(syncCode)}</code>. Enter it on your other devices to share progress.</p><div class="row"><button class="btn" id="copycode">Copy code</button></div>`;
     else h+=`<p><b>Sync across devices:</b> turn on sync to get a code, then enter that code on your phone or laptop.</p><div class="row"><button class="btn pri" id="syncon">Turn on sync</button></div>`;
-    h+=`<div class="row"><input type="text" id="codein" placeholder="Code from another device" aria-label="Sync code from another device"><button class="btn" id="usecode">Use this code</button></div>`}
-  else h+=`<p>Your progress is saved in this browser only.</p>`;
+    h+=`<div class="row"><input type="text" id="codein" placeholder="Code from another device" aria-label="Sync code from another device"><button class="btn" id="usecode">Use this code</button></div>`;if(emailLogin)h+='</details>'}
+  else if(syncMode!=='account')h+=`<p>Your progress is saved in this browser only.</p>`;
   if(syncNote)h+=`<p class="small">${esc(syncNote)}</p>`;
   h+=`<details class="hint"><summary>Move progress by copy and paste</summary><p class="small">Copy your progress on one device and paste it on another. Pasted progress is added to what is already here.</p><div class="row"><button class="btn" id="copyprog">Copy my progress</button><button class="btn" id="loadprog">Add pasted progress</button></div><textarea id="progtext" aria-label="Progress text"></textarea></details>`;
   el.innerHTML=h;
   const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f};
   on('syncon',()=>{syncCode='';pushSync()});
+  on('signin2',()=>openSignin());
+  on('signout',()=>signOut());
   on('usecode',()=>useSyncCode($('codein').value));
   on('copycode',async()=>{try{await navigator.clipboard.writeText(syncCode);syncNote='Code copied.'}catch(e){syncNote='Copy it by hand: '+syncCode}renderSync()});
   on('copyprog',async()=>{const t=JSON.stringify(progressState());$('progtext').value=t;try{await navigator.clipboard.writeText(t);syncNote='Progress copied. Paste it into the box on your other device.'}catch(e){syncNote='Select the text in the box and copy it.'}const v=$('progtext').value;renderSync();$('progtext').value=v;document.querySelector('#sync details').open=true});
@@ -2150,13 +2391,67 @@ function renderSync(){const el=$('sync');let h='';
   if(window.claude&&window.claude.use){const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(!db||!user)return;const uid=await user.id();if(!uid)return;
     dbRef=db.doc('data/users/'+uid+'/progress');const snap=await Promise.race([dbRef.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
     syncMode='claude';if(snap&&snap.exists&&mergeState(snap.data()))afterMerge();renderSync();scheduleSync()}
-  else if(/^https?:$/.test(location.protocol)){const r=await fetch('/api/health');const j=await r.json();if(j&&j.sync){syncMode='server';renderSync();if(syncCode)pushSync()}}
+  else if(/^https?:$/.test(location.protocol)){const r=await fetch('/api/health');const j=await r.json();if(j&&j.sync){emailLogin=!!j.email_login;syncMode='server';
+    const tok=new URLSearchParams(location.search).get('login');
+    if(tok){history.replaceState(null,'',location.pathname+location.hash);if(emailLogin){await verifyLogin({token:tok});return}}
+    if(acct&&emailLogin){syncMode='account';renderSync();try{const r2=await fetch('/api/me',{headers:{'Authorization':'Bearer '+acct.session}});const j2=await r2.json().catch(()=>({}));
+      if(r2.status===401){signedOut('You were signed out. Sign in again to keep saving to your account.');return}if(r2.ok&&mergeState(j2.state))afterMerge();pushSync()}catch(e){}return}
+    renderSync();if(syncCode)pushSync();
+    if(emailLogin&&!store.get('ppl-signin-asked',false))setTimeout(()=>{if(!acct&&!$('signin').open)openSignin(true)},1200)}}
 }catch(e){}})();
+
+/* ---------- email sign-in ---------- */
+let acct=store.get('ppl-acct',null),emailLogin=false,signinEmail='';
+function renderAcct(){const b=$('acctbtn');if(!b)return;b.hidden=!emailLogin;if(!emailLogin)return;
+  if(acct){b.textContent=acct.email.length>22?acct.email.slice(0,20)+'…':acct.email;b.title='Signed in as '+acct.email+'. Click to see your account.';b.classList.add('on')}
+  else{b.textContent='Sign in';b.title='Save your progress with your email';b.classList.remove('on')}}
+function signinStep(step,msg){$('si-email-step').hidden=step!=='email';$('si-code-step').hidden=step!=='code';$('si-done-step').hidden=step!=='done';
+  $('si-msg').textContent=msg||'';$('si-msg').className='si-msg'+(msg&&/not|could|too|expired|valid/i.test(msg)?' bad':'')}
+function openSignin(first){const d=$('signin');if(first)store.set('ppl-signin-asked',true);
+  if(acct){$('si-who').textContent=acct.email;signinStep('done')}else signinStep(signinEmail?'code':'email');
+  $('si-skip').hidden=!first;try{d.showModal()}catch(e){d.setAttribute('open','')}
+  setTimeout(()=>{const f=acct?null:signinEmail?$('si-code'):$('si-email');if(f)f.focus()},50)}
+function closeSignin(){const d=$('signin');try{d.close()}catch(e){d.removeAttribute('open')}}
+async function sendCode(){const email=$('si-email').value.trim();if(!email){signinStep('email','Please type your email address.');return}
+  $('si-send').disabled=true;signinStep('email','Sending…');
+  try{const r=await fetch('/api/auth/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'We could not send the email.');
+    signinEmail=email.toLowerCase();$('si-to').textContent=signinEmail;$('si-code').value='';signinStep('code','');$('si-code').focus()}
+  catch(e){signinStep('email',e.message)}finally{$('si-send').disabled=false}}
+async function verifyLogin(body){
+  try{const r=await fetch('/api/auth/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'That did not work. Try again.');
+    acct={email:j.email,session:j.session};store.set('ppl-acct',acct);store.set('ppl-signin-asked',true);signinEmail='';
+    syncMode='account';if(mergeState(j.state))afterMerge();syncNote='Signed in. Your progress on this device was added to your account.';
+    $('si-who').textContent=acct.email;signinStep('done','');if(!$('signin').open)openSignin();renderSync();pushSync();return true}
+  catch(e){if(body.token){signinStep('email',e.message);openSignin()}else signinStep('code',e.message);return false}}
+async function signOut(){const a=acct;acct=null;store.set('ppl-acct',null);syncMode='server';syncNote='Signed out. Your progress stays on this device.';
+  if(a)try{await fetch('/api/auth/logout',{method:'POST',headers:{'Authorization':'Bearer '+a.session}})}catch(e){}closeSignin();renderSync()}
+function signedOut(msg){acct=null;store.set('ppl-acct',null);syncMode='server';syncNote=msg;renderSync()}
+$('acctbtn').onclick=()=>openSignin();
+$('si-send').onclick=sendCode;
+$('si-email').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendCode()}});
+$('si-verify').onclick=()=>{const code=$('si-code').value.replace(/\D/g,'');if(code.length!==6){signinStep('code','The code has 6 digits.');return}verifyLogin({email:signinEmail,code})};
+$('si-code').addEventListener('input',()=>{const v=$('si-code').value.replace(/\D/g,'').slice(0,6);$('si-code').value=v;if(v.length===6)verifyLogin({email:signinEmail,code:v})});
+$('si-back').onclick=()=>{signinEmail='';signinStep('email','');$('si-email').focus()};
+$('si-resend').onclick=()=>{$('si-email').value=signinEmail;sendCode()};
+$('si-skip').onclick=closeSignin;$('si-close').onclick=closeSignin;$('si-ok').onclick=closeSignin;$('si-out').onclick=signOut;
+$('signin').addEventListener('click',e=>{if(e.target===$('signin'))closeSignin()});
+
+/* ---------- light / dark mode ---------- */
+let uiTheme=store.get('ppl-theme','auto');
+function applyTheme(){const r=document.documentElement;if(uiTheme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',uiTheme);
+  const b=$('themebtn');const dark=uiTheme==='dark'||(uiTheme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  b.textContent=dark?'☾':'☀';b.setAttribute('aria-label',`Theme: ${uiTheme==='auto'?'automatic ('+(dark?'dark':'light')+')':uiTheme}. Click to change.`);b.title=b.getAttribute('aria-label')}
+$('themebtn').onclick=()=>{uiTheme=uiTheme==='auto'?'light':uiTheme==='light'?'dark':'auto';store.set('ppl-theme',uiTheme);applyTheme()};
+if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+applyTheme();
 function renderProg(){
   const rows=[...CH.map(c=>[c.id,`Ch ${c.n} · ${c.name}`]),['pj','Projects']];
-  $('prog').innerHTML=rows.map(([k,v])=>{const n=solved[k]||0;return `<div class="prow"><span>${esc(v)}</span><span class="bar" title="Goal: 10"><i style="width:${Math.min(100,n*10)}%"></i></span><b>${n}</b></div>`}).join('');
+  const gen=rows.map(([k,v])=>{const n=solved[k]||0;return `<div class="prow"><span>${esc(v)}</span><span class="bar" title="Goal: 10"><i style="width:${Math.min(100,n*10)}%"></i></span><b>${n}</b></div>`}).join('');
   const bd=Object.keys(bkdone).length;
-  $('prog').innerHTML+=COLS.map(c=>{const d=(BOOK||[]).filter(s=>s.col===c.id).reduce((a,s)=>a+doneIn(s),0);return `<div class="prow"><span>${esc(c.name)}</span><span class="bar" title="${c.count} items"><i style="width:${Math.round(d/c.count*100)}%"></i></span><b>${d}/${c.count}</b></div>`}).join('');
+  const lib=COLS.map(c=>{const d=(BOOK||[]).filter(s=>s.col===c.id).reduce((a,s)=>a+doneIn(s),0);return `<div class="prow"><span>${esc(c.name)}</span><span class="bar" title="${c.count} items"><i style="width:${Math.round(d/c.count*100)}%"></i></span><b>${d}/${c.count}</b></div>`}).join('');
+  $('prog').innerHTML=(lib?`<div class="pgroup"><h4>Practice library</h4><div class="tiles">${lib}</div></div>`:'')+`<div class="pgroup"><h4>Exercises and projects you generated <span class="small">(goal: 10 each)</span></h4><div class="tiles">${gen}</div></div>`;
   const tot=Object.values(solved).reduce((a,b)=>a+b,0)+bd;$('tally').textContent=`${tot} solved`;
 }
 const pickCh=()=>topic==='mix'?pk(CH.filter(c=>c.n<=upto)):CH.find(c=>c.id===topic);
@@ -2274,7 +2569,7 @@ async function next(){
   if(generating)return;generating=true;$('next').disabled=true;
   try{show(await generate())}finally{generating=false;$('next').disabled=false;$('showsol').disabled=false}
 }
-function show(e,code){
+function show(e,code){$('fname').textContent=e&&e.files&&Object.keys(e.files).length?'main.py  (+ '+Object.keys(e.files).join(', ')+')':'main.py';exitDebug(true);clearLint();
   cur=e;num++;
   $('meta').innerHTML=e.bk?`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span>${e.part?`<span>${esc(e.part)}</span>`:''}<span>${e.idx+1} of ${e.count||''}</span>${bkdone[e.id]?'<span>Solved ✓</span>':''}`
     :`<span>${esc(e.tag)}</span><span class="lv">${esc(e.l||'Core')}</span><span>${e.ai?'New from Claude':'Built-in'}</span><span>#${num}</span>`;
@@ -2293,21 +2588,21 @@ function show(e,code){
   if(e.doc)h+=`<p class="small"><a href="${esc(e.doc)}" target="_blank" rel="noopener">Read ${esc(e.part||'this section')} in the official Python tutorial ↗</a></p>`;
   if(e.cx)h+=`<details class="hint"><summary>About this topic</summary><pre class="sample">${esc(e.cx)}</pre></details>`;
   if(e.steps)h+=`<ol class="steps">${e.steps.map(s=>`<li>${fmt(s)}</li>`).join('')}</ol>`;
-  if(e.si)h+=`<p class="note">This program reads input. Sample input is already in the Program input box under the editor. Change it to test other values.</p>`;
+  if(e.si)h+=`<p class="note">This program reads input. When you press Run, type your answers in the output box. Check my answer tries it with: <code>${esc(String(e.si).split("\n").filter(Boolean).join(' / '))}</code></p>`;
   if(e.note)h+=`<p class="note">${fmt(e.note)}</p>`;
   if(e.h)h+=`<details class="hint"><summary>Need a hint?</summary><p>${fmt(e.h)}</p></details>`;
   $('prompt').innerHTML=h;
   setCode(code!=null?code:starter(e));
-  $('stdin').value=e.si||'';$('indet').open=!!e.si;
+  $('stdin').value='';$('indet').open=false;
   $('sol').hidden=true;$('showsol').textContent='Show solution';$('solcode').textContent=e.s;$('copymsg').textContent='';
   const was=e.bk&&bkdone[e.id];$('done').disabled=!!was;$('done').textContent=was?'Solved ✓':'Mark as solved';
   $('out').textContent='';$('checkmsg').hidden=true;setProblem(null);clearErrLine();
-  $('next').textContent=mode==='bk'?'Next project →':mode==='ex'?'New exercise →':'New project →';
+  $('next').textContent=mode==='bk'?'Next →':mode==='ex'?'New exercise →':'New project →';
   renderBkNav();
   save();
 }
 const starter=e=>e.st||`# ${e.t}\n# Write your solution below.\n\n`;
-function save(){store.set('ppl-cur',{e:cur,code:getCode(),mode,topic,ptopic})}
+function save(){if(mode==='pg'){pgSave();return}store.set('ppl-cur',{e:cur,code:getCode(),mode,topic,ptopic})}
 /* ---------- code editor ---------- */
 let cm=null,errMark=null;
 const getCode=()=>cm?cm.getValue():$('code').value;
@@ -2324,9 +2619,12 @@ function insertText(t){
 function initEditor(){
   if(cm||!window.CodeMirror)return;
   try{
-    cm=CodeMirror.fromTextArea($('code'),{mode:{name:'python',version:3},lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,smartIndent:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,inputStyle:'contenteditable',spellcheck:false,autocorrect:false,autocapitalize:false,
-      extraKeys:{Tab:c=>{if(c.somethingSelected())c.indentSelection('add');else c.replaceSelection('    ')},'Shift-Tab':c=>c.indentSelection('subtract'),'Ctrl-Enter':()=>run(getCode()),'Cmd-Enter':()=>run(getCode())}});
-    cm.on('change',()=>{clearErrLine();clearTimeout(st);st=setTimeout(save,400)});
+    cm=CodeMirror.fromTextArea($('code'),{mode:{name:'python',version:3},lineNumbers:true,gutters:['cm-bp','CodeMirror-linenumbers'],styleActiveLine:true,indentUnit:4,tabSize:4,indentWithTabs:false,smartIndent:true,matchBrackets:true,autoCloseBrackets:true,viewportMargin:Infinity,inputStyle:'contenteditable',spellcheck:false,autocorrect:false,autocapitalize:false,
+      extraKeys:{Tab:c=>{if(c.somethingSelected())c.indentSelection('add');else c.replaceSelection('    ')},'Shift-Tab':c=>c.indentSelection('subtract'),'Ctrl-Enter':()=>$('run').click(),'Cmd-Enter':()=>$('run').click(),'Ctrl-Space':'autocomplete','Ctrl-/':'toggleComment','Cmd-/':'toggleComment','Alt-G':'jumpToLine'}});
+    CodeMirror.commands.autocomplete=c=>{if(c.showHint)c.showHint({hint:pyHint,completeSingle:false})};
+    cm.on('gutterClick',(c,n)=>toggleBp(n));
+    cm.on('inputRead',(c,ch)=>{if(!edPrefs.ac||!c.showHint||ch.origin!=='+input')return;const t=ch.text.join('');if(!/^[\w.]$/.test(t))return;const cur=c.getCursor(),before=c.getLine(cur.line).slice(0,cur.ch);if(/#/.test(before)||/(['"])[^'"]*$/.test(before.replace(/f?(['"])(?:(?!\1).)*\1/g,'')))return;if(t==='.'||/[A-Za-z_]\w$/.test(before))c.showHint({hint:pyHint,completeSingle:false})});
+    cm.on('change',(c,ch)=>{clearErrLine();clearTimeout(st);st=setTimeout(save,400);clearLint();scheduleLint();if(dbg&&ch.origin!=='setValue'){exitDebug(true);status('You changed the code, so debugging stopped. Press Debug to start again.')}});
   }catch(e){cm=null}
 }
 
@@ -2338,16 +2636,20 @@ const ready=(async()=>{py=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/
 function emit(s){buf+=s;total+=s.length;if(total>100000)throw new Error('Output limit reached');const n=Date.now();if(buf.length>3000||n-last>80){postMessage({t:'out',s:buf});buf='';last=n}}
 function flush(){if(buf){postMessage({t:'out',s:buf});buf=''}}
 let runN=0;
-onmessage=async e=>{await ready;if(!py)return;const {code,stdin,files}=e.data;
+const TRACER="def __pp_trace_main(SRC, WATCHES, MAX):\\n    import sys, json, builtins, types, linecache\\n    FN = '<exec>'\\n    steps = []\\n    state = {'out': 0, 'busy': False, 'stopped': None, 'ug': None}\\n    real_out = sys.stdout\\n\\n    class _Out:\\n        def write(self, s):\\n            state['out'] += len(s)\\n            return real_out.write(s)\\n\\n        def flush(self):\\n            try:\\n                real_out.flush()\\n            except Exception:\\n                pass\\n\\n        def __getattr__(self, name):\\n            return getattr(real_out, name)\\n\\n    class _TooMany(BaseException):\\n        pass\\n\\n    orig_input = builtins.input\\n\\n    def _input(prompt=''):\\n        value = orig_input(prompt)\\n        sys.stdout.write(str(value) + '\\\\n')\\n        return value\\n\\n    def short(text, limit=200):\\n        return text if len(text) <= limit else text[:limit - 3] + '...'\\n\\n    def rep(v, depth=0):\\n        try:\\n            t = type(v)\\n            if depth > 2:\\n                return '...'\\n            if isinstance(v, types.FunctionType):\\n                return f'function {v.__name__}()'\\n            if isinstance(v, type):\\n                return f'class {v.__name__}'\\n            if isinstance(v, types.ModuleType):\\n                return f'module {v.__name__}'\\n            if t in (list, tuple, set):\\n                items = [rep(x, depth + 1) for x in list(v)[:30]]\\n                if len(v) > 30:\\n                    items.append('...')\\n                body = ', '.join(items)\\n                if t is list:\\n                    return '[' + body + ']'\\n                if t is set:\\n                    return '{' + body + '}' if v else 'set()'\\n                return '(' + body + (',' if len(v) == 1 else '') + ')'\\n            if t is dict:\\n                items = [f'{rep(k, depth + 1)}: {rep(x, depth + 1)}' for k, x in list(v.items())[:30]]\\n                if len(v) > 30:\\n                    items.append('...')\\n                return '{' + ', '.join(items) + '}'\\n            if t.__repr__ is object.__repr__ and hasattr(v, '__dict__'):\\n                inner = ', '.join(f'{k}={rep(x, depth + 1)}' for k, x in list(vars(v).items())[:8])\\n                return f'{t.__name__}({inner})'\\n            return repr(v)\\n        except Exception:\\n            return '<cannot show>'\\n\\n    def kind(v):\\n        if isinstance(v, types.FunctionType):\\n            return 'function'\\n        if isinstance(v, type):\\n            return 'class'\\n        if isinstance(v, types.ModuleType):\\n            return 'module'\\n        return type(v).__name__\\n\\n    def frame_vars(f, is_module):\\n        return dict_vars(f.f_globals if is_module else f.f_locals)\\n\\n    def dict_vars(d):\\n        out = []\\n        for k, v in list(d.items()):\\n            if k.startswith('__'):\\n                continue\\n            out.append([k, kind(v), short(rep(v))])\\n            if len(out) >= 80:\\n                break\\n        return out\\n\\n    def record(f, event, arg):\\n        if len(steps) >= MAX:\\n            raise _TooMany()\\n        state['busy'] = True\\n        try:\\n            frames = []\\n            g = f\\n            while g is not None:\\n                if g.f_code.co_filename == FN and g.f_globals is state['ug']:\\n                    frames.append(g)\\n                g = g.f_back\\n            frames.reverse()\\n            stack = []\\n            for fr in frames:\\n                is_mod = fr.f_code.co_name == '<module>'\\n                is_cls = (not is_mod) and linecache.getline(FN, fr.f_code.co_firstlineno).lstrip().startswith('class ')\\n                label = 'main program' if is_mod else ('class ' + fr.f_code.co_name if is_cls else fr.f_code.co_name + '()')\\n                stack.append({'name': label,\\n                              'line': fr.f_lineno, 'vars': frame_vars(fr, is_mod)})\\n            step = {'line': f.f_lineno, 'ev': event, 'out': state['out'], 'stack': stack}\\n            if event == 'return' and f.f_code.co_name != '<module>':\\n                step['ret'] = short(rep(arg))\\n            if event == 'exception':\\n                step['exc'] = short(f'{arg[0].__name__}: {arg[1]}')\\n            if WATCHES:\\n                vals = []\\n                for expr in WATCHES:\\n                    try:\\n                        vals.append(short(rep(eval(expr, f.f_globals, f.f_locals))))\\n                    except NameError:\\n                        vals.append('(not defined yet)')\\n                    except Exception as e:\\n                        vals.append(f'({type(e).__name__}: {e})')\\n                step['watch'] = vals\\n            steps.append(step)\\n        finally:\\n            state['busy'] = False\\n\\n    def tracer(f, event, arg):\\n        if state['busy'] or f.f_code.co_filename != FN or f.f_globals is not state['ug']:\\n            return None\\n        if event == 'call':\\n            if f.f_code.co_name != '<module>':\\n                record(f, 'call', arg)\\n        elif event == 'return':\\n            if f.f_code.co_name != '<module>':\\n                record(f, event, arg)\\n        elif event in ('line', 'exception'):\\n            record(f, event, arg)\\n        return tracer\\n\\n    def fmt_error(e):\\n        import traceback\\n        lines = ['Traceback (most recent call last):']\\n        for fs in traceback.extract_tb(e.__traceback__)[1:]:\\n            if fs.filename == FN:\\n                lines.append(f'  File \\"{FN}\\", line {fs.lineno}, in {fs.name}')\\n                if fs.line:\\n                    lines.append('    ' + fs.line.strip())\\n        lines.extend(x.rstrip('\\\\n') for x in traceback.format_exception_only(type(e), e))\\n        return '\\\\n'.join(lines)\\n\\n    linecache.cache[FN] = (len(SRC), None, SRC.splitlines(True), FN)\\n    if '.' not in sys.path:\\n        sys.path.insert(0, '.')\\n    err = None\\n    try:\\n        code = compile(SRC, FN, 'exec')\\n    except SyntaxError as e:\\n        return json.dumps({'steps': [], 'err': fmt_error(e), 'stopped': None})\\n    user_globals = {'__name__': '__main__', '__builtins__': builtins}\\n    state['ug'] = user_globals\\n    sys.stdout = _Out()\\n    builtins.input = _input\\n    sys.settrace(tracer)\\n    try:\\n        exec(code, user_globals)\\n    except _TooMany:\\n        state['stopped'] = 'steps'\\n    except EOFError:\\n        sys.settrace(None)\\n        sys.stdout = real_out\\n        builtins.input = orig_input\\n        raise\\n    except SystemExit:\\n        pass\\n    except BaseException as e:\\n        err = fmt_error(e)\\n    else:\\n        last = steps[-1]['line'] if steps else 1\\n        steps.append({'line': last, 'ev': 'end', 'out': state['out'],\\n                      'stack': [{'name': 'main program', 'line': last, 'vars': dict_vars(user_globals)}]})\\n    finally:\\n        sys.settrace(None)\\n        sys.stdout = real_out\\n        builtins.input = orig_input\\n    return json.dumps({'steps': steps, 'err': err, 'stopped': state['stopped']})\\n";
+const LINT="import json\\ntry:\\n    compile(__src__, '<exec>', 'exec')\\n    _r = {'ok': True}\\nexcept SyntaxError as e:\\n    _r = {'ok': False, 'line': e.lineno or 0, 'msg': type(e).__name__ + ': ' + str(e.msg)}\\njson.dumps(_r)\\n";
+onmessage=async e=>{await ready;if(!py)return;
+if(e.data.lint!=null){let r={ok:true};try{const lg=py.globals.get('dict')();lg.set('__src__',e.data.lint);r=JSON.parse(py.runPython(LINT,{globals:lg}));lg.destroy()}catch(x){}r.t='lint';r.id=e.data.id;postMessage(r);return}
+const {code,stdin,files,live,trace}=e.data;let needIn=false;
 const dir='/home/pyodide/run'+(++runN);py.FS.mkdirTree(dir);py.FS.chdir(dir);
 if(files){const mods=[],base=py.FS.cwd().replace(/\\/$/,'')+'/';for(const p in files){const parts=p.split('/');if(parts.length>1)py.FS.mkdirTree(base+parts.slice(0,-1).join('/'));py.FS.writeFile(base+p,files[p]);if(parts.length===1&&p.endsWith('.py'))mods.push(p.slice(0,-3))}
 py.runPython('import sys, importlib\\nif "." not in sys.path: sys.path.insert(0, ".")\\nimportlib.invalidate_caches()\\nfor _m in '+JSON.stringify(mods)+': sys.modules.pop(_m, None)')}let i=0;total=0;const d1=new TextDecoder(),d2=new TextDecoder();
 py.setStdout({write:b=>{emit(d1.decode(b,{stream:true}));return b.length}});
 py.setStderr({write:b=>{flush();postMessage({t:'serr',s:d2.decode(b,{stream:true})});return b.length}});
-py.setStdin({stdin:()=>{if(i<stdin.length){const l=stdin[i++];emit(l+'\\n');return l}return undefined}});
+py.setStdin({stdin:()=>{if(i<stdin.length){const l=stdin[i++];if(!trace)emit(l+'\\n');return l}if(live)needIn=true;return undefined}});
 postMessage({t:'start'});
 const g=py.globals.get('dict')();
-try{await py.runPythonAsync(code,{globals:g});flush();postMessage({t:'done'})}catch(err){flush();postMessage({t:'err',s:String(err.message||err)});postMessage({t:'done',bad:true})}finally{g.destroy()}};
+try{if(trace){g.set('__src__',code);g.set('__w__',JSON.stringify(trace.watches||[]));g.set('__max__',trace.max||3000);const res=await py.runPythonAsync(TRACER+'\\nimport json as __j\\n__pp_trace_main(__src__, __j.loads(__w__), __max__)',{globals:g});flush();postMessage({t:'trace',s:String(res)});postMessage({t:'done'})}else{await py.runPythonAsync(code,{globals:g});flush();postMessage({t:'done'})}}catch(err){flush();if(needIn&&/EOFError/.test(String(err.message||err))){postMessage({t:'done',need:true});return}postMessage({t:'err',s:String(err.message||err)});postMessage({t:'done',bad:true})}finally{g.destroy()}};
 `;
 let W=null,wReady=false,job=null,timer=null;const jobs=[];
 const out=$('out'),status=t=>$('status').textContent=t;
@@ -2356,7 +2658,7 @@ function cleanErr(s){
   const ls=s.split('\n'),r=[];let skip=false;
   for(const l of ls){if(/^\s*File "\/lib\/python/.test(l)){skip=true;continue}if(skip&&/^\s{4,}\S/.test(l)&&!/^\s*File /.test(l))continue;skip=false;r.push(l.replace('File "<exec>"','Your code'))}
   let t=r.join('\n').trim();
-  if(/EOFError/.test(t))t+='\n\nTip: your program asked for more input than you gave. Add more lines in the Program input box.';
+  if(/EOFError/.test(t))t+='\n\nTip: your program asked for more input than it was given.';
   if(/Output limit reached/.test(t))t='Stopped: more than 100,000 characters of output. Is there an infinite loop?';
   return t;
 }
@@ -2365,40 +2667,62 @@ function getW(){
   W=new Worker(URL.createObjectURL(new Blob([WCODE],{type:'text/javascript'})));wReady=false;
   if(job&&!job.quiet)status('Loading Python… the first time this downloads about 10 MB.');
   W.onmessage=({data:m})=>{
-    if(m.t==='ready'){wReady=true;if(!job)status('Python is ready.');return}
+    if(m.t==='ready'){wReady=true;if(!job)status('Python is ready.');scheduleLint();return}
+    if(m.t==='lint'){onLint(m);return}
     if(!job)return;const vis=!job.quiet;
     if(m.t==='fail'){job.loadFail=true;job.err+=m.s;if(vis)append('Could not load Python: '+m.s+'\n','err');kill();return}
-    if(m.t==='start'){clearTimeout(timer);if(vis)status('Running…');timer=setTimeout(()=>{if(!job)return;job.timeout=true;if(!job.quiet)append('\nStopped: the program ran for more than 15 seconds. Is there an infinite loop?\n','err');kill()},15000);return}
+    if(m.t==='start'){clearTimeout(timer);if(vis){status('Running…');out.querySelectorAll('.loadmsg').forEach(x=>x.remove())}timer=setTimeout(()=>{if(!job)return;job.timeout=true;if(!job.quiet)append('\nStopped: the program ran for more than '+(job.trace?30:15)+' seconds. Is there an infinite loop?\n','err');kill()},job.trace?30000:15000);return}
     if(m.t==='out'){job.out+=m.s;if(vis)append(m.s);return}
+    if(m.t==='trace'){try{job.traceRes=JSON.parse(m.s)}catch(x){job.traceRes=null}const te=job.traceRes&&job.traceRes.err;if(te){job.err+=te;job.bad=true;if(vis)append('\n'+cleanErr(te)+'\n','err')}return}
     if(m.t==='serr'){job.err+=m.s;if(vis)append(m.s,'err');return}
     if(m.t==='err'){job.err+=m.s;job.bad=true;if(vis)append('\n'+cleanErr(m.s)+'\n','err');return}
-    if(m.t==='done'){if(m.bad)job.bad=true;finish()}
+    if(m.t==='done'){if(m.bad)job.bad=true;if(m.need)job.need=true;finish()}
   };
   W.onerror=e=>{if(job){if(!wReady)job.loadFail=true;job.bad=true;if(!job.quiet)append('Python error: '+(e.message||'unknown')+'\n','err')}kill()};
   return W;
 }
 function finish(){
   clearTimeout(timer);const j=job;job=null;if(!j){setBtns();pump();return}
+  if(!j.quiet&&j.need&&!j.bad){j.res({bad:false,need:true,out:j.out,err:''});askLive();setBtns();pump();return}
   if(!j.quiet){
+    if(liveRun&&!j.need){if(j.trace)lastTraceRun=liveRun;liveRun=null}
     status(j.timeout?'Stopped. Python will reload on your next run.':j.loadFail?'Python could not load. Check your connection and try again.':j.bad?'Finished with an error. Read the last line of the message first.':'Finished.');
-    if(!j.bad&&!j.timeout&&!out.textContent.trim())append('(no output: did you forget print()?)','sys');
+    if(!j.trace&&!j.bad&&!j.timeout&&!out.textContent.trim())append('(no output: did you forget print()?)','sys');
     if(j.bad&&!j.timeout&&!j.loadFail){markErrLine(errLineFrom(j.err));setProblem({kind:'error',detail:cleanErr(j.err),code:j.code})}
     else if(!j.bad)setProblem(null);
   }
   j.res({bad:!!(j.bad||j.timeout||j.loadFail),loadFail:!!j.loadFail,out:j.out,err:j.err});
-  setBtns();pump();
+  if(!j.quiet&&j.trace&&!j.timeout&&!j.loadFail&&j.traceRes)enterDebug(j);
+  setBtns();pump();scheduleLint();
 }
 function kill(){if(W){W.terminate();W=null;wReady=false}finish()}
 function pump(){
   if(job||!jobs.length)return;job=jobs.shift();
-  if(!job.quiet){out.textContent='';if(!wReady)append('Loading Python… (the first run downloads about 10 MB)\n','sys')}
-  getW().postMessage({code:job.code,stdin:job.stdin,files:job.files||null});
+  if(!job.quiet){out.textContent='';if(!wReady)append('Loading Python… (the first run downloads about 10 MB)\n','sys loadmsg')}
+  getW().postMessage({code:job.code,stdin:job.stdin,files:job.files||null,live:!!job.live,trace:job.trace||null});
 }
-function runJob(code,stdin,quiet,files){return new Promise(res=>{jobs.push({code,stdin,quiet,files,res,out:'',err:'',bad:false});setBtns();if(!quiet&&job&&job.quiet)status('Waiting for the solution test to finish…');pump()})}
+function runJob(code,stdin,quiet,files,live,trace){return new Promise(res=>{jobs.push({code,stdin,quiet,files,live,trace:trace||null,res,out:'',err:'',bad:false});setBtns();if(!quiet&&job&&job.quiet)status('Waiting for the solution test to finish…');pump()})}
 const lines=t=>{const a=String(t||'').replace(/\r/g,'').split('\n');while(a.length&&a[a.length-1]==='')a.pop();return a};
 const userBusy=()=>!!((job&&!job.quiet)||jobs.some(j=>!j.quiet));
-function setBtns(){const b=userBusy();$('run').disabled=b;$('runsol').disabled=b;$('stop').disabled=!b}
-function run(code){if(userBusy())return;$('checkmsg').hidden=true;clearErrLine();runJob(code,lines($('stdin').value),false,cur&&cur.files)}
+function setBtns(){const b=userBusy();$('run').disabled=b;$('runsol').disabled=b;$('debug').disabled=b;$('stop').disabled=!(b||waitingLive())}
+/* Live input: when the program asks for more input than it has, show an input box in the output.
+   Each answer re-runs the program from the start with all answers so far (fast for practice programs). */
+let liveRun=null;
+const waitingLive=()=>!!(liveRun&&out.querySelector('input.livein'));
+function askLive(){
+  status('Waiting for your input. Type your answer in the output box and press Enter.');
+  const inp=document.createElement('input');inp.className='livein';inp.type='text';inp.setAttribute('enterkeyhint','send');
+  inp.setAttribute('autocapitalize','off');inp.setAttribute('autocomplete','off');inp.setAttribute('spellcheck','false');inp.setAttribute('aria-label','Your input');
+  out.appendChild(inp);out.scrollTop=out.scrollHeight;try{inp.focus({preventScroll:true})}catch(e){inp.focus()}
+  inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();if(!liveRun)return;
+    liveRun.inputs.push(inp.value);inp.disabled=true;
+    runJob(liveRun.code,liveRun.pre.concat(liveRun.inputs),false,liveRun.files,true,liveRun.trace?traceOpts():null)});
+}
+function stopLive(){const inp=out.querySelector('input.livein');if(inp)inp.remove();if(liveRun){liveRun=null;append('\nStopped by you.\n','sys');status('Stopped.')}setBtns()}
+function run(code){if(userBusy())return;exitDebug(true);$('checkmsg').hidden=true;clearErrLine();
+  const pre=lines($('stdin').value),files=runFiles();
+  liveRun={code,files,pre,inputs:[]};
+  runJob(code,pre,false,files,true)}
 function noteWrong(msg,code,output){setProblem({kind:'wrong',detail:msg,code,output});addReview()}
 function addReview(){if(!cur||!cur.bk)return;const id=cur.id;if(bkdone[id])return;review[id]={set:cur._set||cur.set,idx:cur._idx!=null?cur._idx:cur.idx,t:cur.t,at:Date.now()};persist();if(mode==='bk')renderCols()}
 function showCheck(kind,msg){const m=$('checkmsg');m.className='check '+kind;m.textContent=msg;m.hidden=false}
@@ -2455,7 +2779,7 @@ async function checkAnswer(){
   for(const [re,label] of (cur.banned||[])){if(new RegExp(re,'m').test(added)){const msg=`Not yet: this exercise doesn't allow ${label}. Try another way.`;showCheck('bad',msg);noteWrong(msg,mine,'');return}}
   checking=true;$('check').disabled=true;showCheck('info','Checking… (your code and the solution run with the same input)');
   const tcase=t=>{const a=lines(t);return a.length?a:['']};// an empty test input means the person just presses Enter
-  const cases=(cur.tests&&cur.tests.length)?cur.tests.map(t=>t.si):[$('stdin').value];
+  const cases=(cur.tests&&cur.tests.length)?cur.tests.map(t=>t.si):[$('stdin').value.trim()?$('stdin').value:(cur.si||'')];
   try{
     for(let k=0;k<cases.length;k++){
       const which=cases.length>1?` with test input ${k+1} of ${cases.length} (${lines(cases[k]).join(', ')||'no input'})`:'';
@@ -2479,10 +2803,11 @@ async function checkAnswer(){
 }
 
 /* ---------- events ---------- */
-function setMode(m){if(mode===m)return;mode=m;['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
+function setMode(m){if(mode===m)return;if(mode==='pg'){leavePg(m);return}if(m==='pg'){enterPg();return}exitDebug(true);mode=m;['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
 $('t-ex').onclick=()=>setMode('ex');
 $('t-pj').onclick=()=>setMode('pj');
 $('t-bk').onclick=()=>setMode('bk');
+$('t-pg').onclick=()=>setMode('pg');
 $('prev').onclick=()=>{const s=bkSet();bkGo((cur&&cur.bk&&s&&cur.set===s.id?cur.idx:0)-1,-1)};
 $('nextun').onclick=nextUnsolved;
 $('bkjump').onchange=()=>bkGo(+$('bkjump').value,0);
@@ -2505,26 +2830,230 @@ $('showsol').onclick=()=>{const h=!$('sol').hidden;$('sol').hidden=h;$('showsol'
 $('copysol').onclick=async()=>{try{await navigator.clipboard.writeText(cur.s);$('copymsg').textContent='Copied.'}catch(e){const r=document.createRange();r.selectNodeContents($('solcode'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copymsg').textContent='Selected. Copy it with your keyboard.'}};
 $('usesol').onclick=()=>{setCode(cur.s);save();focusCode()};
 $('runsol').onclick=()=>run(cur.s);
-$('run').onclick=()=>run(getCode());
-$('stop').onclick=()=>{for(let i=jobs.length-1;i>=0;i--)if(!jobs[i].quiet){jobs[i].res({bad:true});jobs.splice(i,1)}if(job&&!job.quiet){append('\nStopped by you.\n','sys');job.timeout=true;kill()}setBtns()};
+$('run').onclick=()=>{if(mode==='pg'){pgSave();run(pgFile('main.py').code)}else run(getCode())};
+$('stop').onclick=()=>{if(waitingLive()){stopLive();return}if(dbg){exitDebug();return}liveRun=null;for(let i=jobs.length-1;i>=0;i--)if(!jobs[i].quiet){jobs[i].res({bad:true});jobs.splice(i,1)}if(job&&!job.quiet){append('\nStopped by you.\n','sys');job.timeout=true;kill()}setBtns()};
 $('s-ai').onclick=()=>{if(src==='ai')return;src='ai';store.set('ppl-src',src);renderSrc();renderChips()};
 $('s-bi').onclick=()=>{if(src==='bi')return;src='bi';store.set('ppl-src',src);renderSrc();renderChips()};
 $('diff').onchange=()=>{diff=$('diff').value;store.set('ppl-diff',diff)};
 $('upto').onchange=()=>{upto=+$('upto').value;store.set('ppl-upto',upto);renderSrc();renderChips()};
-$('reset').onclick=()=>{setCode(starter(cur));save()};
+$('reset').onclick=()=>{if(mode==='pg')return;setCode(starter(cur));save()};
 $('done').onclick=()=>{if(cur.bk){bkdone[cur.id]=1;delete review[cur.id];renderChips();renderBkNav();renderCols();$('meta').insertAdjacentHTML('beforeend','<span>Solved ✓</span>')}else{solved[cur.key]=(solved[cur.key]||0)+1}persist();renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
 $('clearprog').onclick=()=>{if($('clearprog').dataset.c){solved={};bkdone={};review={};persist(true);renderProg();if(mode==='bk'){renderCols();renderChips();renderBkNav()}$('clearprog').textContent='Reset progress';delete $('clearprog').dataset.c}else{$('clearprog').dataset.c=1;$('clearprog').textContent='Tap again to confirm'}};
-let st;$('code').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(save,400)});
+let st;$('code').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(save,400);if(dbg)exitDebug(true);scheduleLint()});
 $('code').addEventListener('keydown',e=>{
   const ta=e.target;
-  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(ta.value);return}
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('run').click();return}
   if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();const s=ta.selectionStart,en=ta.selectionEnd;ta.setRangeText('    ',s,en,'end');return}
   if(e.key==='Enter'){const s=ta.selectionStart,line=ta.value.slice(ta.value.lastIndexOf('\n',s-1)+1,s);let ind=line.match(/^ */)[0];if(/:\s*$/.test(line))ind+='    ';if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end')}}
 });
 
+/* ---------- debugger, editor tools, playground ---------- */
+const PYKW=['False','None','True','and','as','assert','async','await','break','class','continue','def','del','elif','else','except','finally','for','from','global','if','import','in','is','lambda','nonlocal','not','or','pass','raise','return','try','while','with','yield','match','case'];
+const PYBI=['abs','all','any','bool','dict','enumerate','filter','float','format','input','int','isinstance','len','list','map','max','min','open','print','range','reversed','round','set','sorted','str','sum','super','tuple','type','zip','self','__init__','__name__','__main__','Exception','ValueError','TypeError','ZeroDivisionError','FileNotFoundError','KeyError','IndexError','NameError','EOFError'];
+const PYMETH={
+  str:['upper','lower','title','capitalize','strip','lstrip','rstrip','removeprefix','removesuffix','split','splitlines','join','replace','find','count','startswith','endswith','isdigit','isalpha','isnumeric','format','center','ljust','rjust','zfill'],
+  list:['append','insert','pop','remove','sort','reverse','index','count','copy','clear','extend'],
+  dict:['get','items','keys','values','pop','update','setdefault','copy','clear'],
+  set:['add','discard','union','intersection','difference'],
+  json:['dumps','loads','dump','load'],random:['randint','choice','shuffle','random','seed','sample'],
+  math:['sqrt','pi','floor','ceil','pow','e'],Path:['read_text','write_text','exists','name','stem','suffix','open','mkdir','glob'],
+  pathlib:['Path'],sys:['argv','exit','path','version'],os:['getcwd','listdir','path']};
+const ALLMETH=[...new Set([].concat(...Object.keys(PYMETH).filter(k=>!['json','random','math','pathlib','sys','os'].includes(k)).map(k=>PYMETH[k])))];
+let edPrefs=store.get('ppl-edprefs',{fs:15,light:false,ac:!!(window.matchMedia&&matchMedia('(pointer:fine)').matches)});
+function applyEdPrefs(){
+  const ed=document.querySelector('.ed');if(!ed)return;
+  ed.style.setProperty('--edfs',edPrefs.fs+'px');ed.classList.toggle('ed-light',!!edPrefs.light);
+  $('ed-theme').textContent=edPrefs.light?'Dark theme':'Light theme';$('ed-ac').setAttribute('aria-pressed',String(!!edPrefs.ac));
+  if(cm)cm.refresh()}
+function pyHint(ed){
+  const cur=ed.getCursor(),line=ed.getLine(cur.line).slice(0,cur.ch);
+  const m=line.match(/([A-Za-z_][\w]*)?\.([A-Za-z_]\w*)?$/),w=line.match(/[A-Za-z_]\w*$/);
+  let list,from,typed;
+  if(m&&/\.\w*$/.test(line)){
+    typed=m[2]||'';from=CodeMirror.Pos(cur.line,cur.ch-typed.length);
+    const obj=m[1]||'',code=ed.getValue();
+    if(PYMETH[obj])list=PYMETH[obj];
+    else if(obj==='self'){list=[...new Set([...code.matchAll(/self\.(\w+)/g)].map(x=>x[1]).concat([...code.matchAll(/^\s+def\s+(\w+)/gm)].map(x=>x[1])))]}
+    else{const attrs=[...new Set([...code.matchAll(/^\s+def\s+(\w+)/gm)].map(x=>x[1]).concat([...code.matchAll(/self\.(\w+)/g)].map(x=>x[1])))].filter(x=>!x.startsWith('__'));list=attrs.concat(ALLMETH)}
+  }else if(w){
+    typed=w[0];from=CodeMirror.Pos(cur.line,cur.ch-typed.length);
+    const words=new Set([...ed.getValue().matchAll(/\b[A-Za-z_]\w*\b/g)].map(x=>x[0]));words.delete(typed);
+    list=[...new Set(PYKW.concat(PYBI,[...words]))];
+  }else return null;
+  const t=typed.toLowerCase();
+  const out=[...new Set(list)].filter(x=>x.toLowerCase().startsWith(t)&&x!==typed).sort((a,b)=>a.length-b.length||a.localeCompare(b)).slice(0,40);
+  return out.length?{list:out,from,to:cur}:null}
+
+/* live syntax check */
+let lintMark=null,lintT=null,lintId=0;
+function clearLint(){if(cm&&lintMark){cm.removeLineClass(lintMark,'wrap','cm-lintline');lintMark=null}$('lintmsg').hidden=true}
+function scheduleLint(){clearTimeout(lintT);lintT=setTimeout(()=>{if(!W||!wReady||job||jobs.length)return;W.postMessage({lint:getCode(),id:++lintId})},700)}
+function onLint(m){if(m.id!==lintId)return;clearLint();if(m.ok)return;
+  $('lintmsg').textContent=`Line ${m.line}: ${m.msg}`;$('lintmsg').hidden=false;
+  if(cm&&m.line&&m.line<=cm.lineCount())lintMark=cm.addLineClass(m.line-1,'wrap','cm-lintline')}
+
+/* ---------- debugger ---------- */
+let dbg=null,dbgMark=null,dbgFrameMark=null,dbgWatches=store.get('ppl-watches',[]);
+const dbgOn=()=>!!dbg;
+function bpLines(){const r=[];if(!cm)return r;cm.eachLine(h=>{if(h.gutterMarkers&&h.gutterMarkers['cm-bp'])r.push(cm.getLineNumber(h)+1)});return r}
+function bpMarker(){const d=document.createElement('div');d.className='bp-dot';d.textContent='●';d.title='Breakpoint';return d}
+function toggleBp(n){if(!cm)return;const info=cm.lineInfo(n);cm.setGutterMarker(n,'cm-bp',info.gutterMarkers&&info.gutterMarkers['cm-bp']?null:bpMarker())}
+function traceOpts(){return {watches:dbgWatches.slice(0,10),max:3000}}
+function debugRun(code){
+  if(userBusy())return;exitDebug(true);$('checkmsg').hidden=true;clearErrLine();
+  const pre=lines($('stdin').value),files=runFiles();
+  liveRun={code,files,pre,inputs:[],trace:true};
+  status('Recording your program step by step…');
+  runJob(code,pre,false,files,true,traceOpts())}
+function enterDebug(j){
+  const t=j.traceRes;if(!t)return;
+  if(!t.steps.length){status(t.err?'Your code has an error before it can start. Fix it, then debug again.':'Nothing to step through.');return}
+  const keep=pendingKeep;pendingKeep=null;
+  dbg={code:j.code,steps:t.steps,out:j.out,err:t.err?cleanErr(t.err):'',stopped:t.stopped,i:0,frame:-1};
+  if(cm)cm.setOption('readOnly',false);
+  const wide=!!(window.matchMedia&&matchMedia('(min-width:960px)').matches);if(wide){document.querySelector('.task').prepend($('dbg'))}
+  $('dbg').hidden=false;document.body.classList.add('debugging');document.body.classList.toggle('dbg-side',wide);
+  const bps=bpLines();let start=0;
+  if(keep!=null)start=Math.min(keep,dbg.steps.length-1);
+  else if(bps.length){const k=dbg.steps.findIndex(s=>s.ev==='line'&&bps.includes(s.line)&&s.stack.length>0);if(k>=0)start=k}
+  dbgGo(start);
+  (document.body.classList.contains('dbg-side')?document.querySelector('.ide'):$('dbg')).scrollIntoView({block:'nearest',behavior:'smooth'})}
+function exitDebug(quiet){
+  if(!dbg){$('dbg').hidden=true;return}
+  dbg=null;if(cm){if(dbgMark!=null){cm.removeLineClass(dbgMark,'background','cm-dbgline');dbgMark=null}if(dbgFrameMark!=null){cm.removeLineClass(dbgFrameMark,'background','cm-dbgframe');dbgFrameMark=null}}
+  $('dbg').hidden=true;document.body.classList.remove('debugging','dbg-side');const home=$('out').parentNode;if($('dbg').parentNode!==home)home.insertBefore($('dbg'),$('indet'));if(!quiet)status('Stopped debugging.')}
+const depth=s=>s.stack.length;
+function dbgFind(from,dir,test){for(let k=from;k>=0&&k<dbg.steps.length;k+=dir)if(test(dbg.steps[k],k))return k;return -1}
+function dbgGo(i){
+  if(!dbg)return;i=Math.max(0,Math.min(dbg.steps.length-1,i));dbg.i=i;dbg.frame=-1;dbgRender()}
+function dbgRender(){
+  const d=dbg,s=d.steps[d.i],n=d.steps.length,last=d.i===n-1;
+  const fi=d.frame<0?s.stack.length-1:d.frame,fr=s.stack[fi]||{name:'main program',line:s.line,vars:[]};
+  // editor line
+  if(cm){
+    if(dbgMark!=null)cm.removeLineClass(dbgMark,'background','cm-dbgline');
+    if(dbgFrameMark!=null){cm.removeLineClass(dbgFrameMark,'background','cm-dbgframe');dbgFrameMark=null}
+    if(s.line>0&&s.line<=cm.lineCount()){dbgMark=cm.addLineClass(s.line-1,'background','cm-dbgline');cm.scrollIntoView({line:s.line-1,ch:0},80)}else dbgMark=null;
+    if(fi!==s.stack.length-1&&fr.line>0&&fr.line<=cm.lineCount())dbgFrameMark=cm.addLineClass(fr.line-1,'background','cm-dbgframe');
+  }
+  // step info
+  const codeLine=(getCode().split('\n')[s.line-1]||'').trim();
+  let what=s.ev==='end'?'<b>The program finished.</b> Final values are shown below.':s.ev==='call'?`Calling ${esc(s.stack[s.stack.length-1].name)}`:s.ev==='return'?`Returning from ${esc(s.stack[s.stack.length-1].name)} with <code>${esc(s.ret)}</code>`:s.ev==='exception'?`<span class="dbg-exc">Exception: ${esc(s.exc)}</span>`:`About to run line ${s.line}`;
+  $('dbg-pos').max=String(n-1);$('dbg-pos').value=String(d.i);
+  $('dbg-info').innerHTML=`<b>Step ${d.i+1} of ${n}</b> · line ${s.line} · ${what}${codeLine?`<div class="dbg-code"><code>${esc(codeLine)}</code></div>`:''}${last&&d.stopped?'<div class="dbg-exc">Stopped recording after 3,000 steps. Is there an infinite loop?</div>':''}${last&&d.err&&!d.stopped?'<div class="dbg-exc">The program ended with an error (shown in the output).</div>':''}`;
+  // variables, with changes highlighted
+  const prev=d.i>0?d.steps[d.i-1]:null,pf=prev&&prev.stack.find(x=>x.name===fr.name);
+  const pv={};if(pf)for(const v of pf.vars)pv[v[0]]=v[2];
+  const row=v=>{const ch=pf&&(pv[v[0]]===undefined||pv[v[0]]!==v[2]);return `<tr class="${ch?'chg':''}"><td>${esc(v[0])}</td><td><code>${esc(v[2])}</code></td><td class="ty">${esc(v[1])}</td></tr>`};
+  const dataVars=fr.vars.filter(v=>!['function','class','module'].includes(v[1])),defs=fr.vars.filter(v=>['function','class','module'].includes(v[1]));
+  let h=`<h4>Variables in ${esc(fr.name)}</h4>`;
+  h+=dataVars.length?`<table class="vars"><thead><tr><th>Name</th><th>Value</th><th>Type</th></tr></thead><tbody>${dataVars.map(row).join('')}</tbody></table>`:'<p class="small">No variables yet.</p>';
+  if(defs.length)h+=`<p class="small">Defined: ${defs.map(v=>`<code>${esc(v[0])}</code>`).join(' ')}</p>`;
+  if(fi>0){const g=s.stack[0];const gv=g.vars.filter(v=>!['function','class','module'].includes(v[1]));if(gv.length)h+=`<details class="hint"><summary>Global variables (${gv.length})</summary><table class="vars"><tbody>${gv.map(v=>`<tr><td>${esc(v[0])}</td><td><code>${esc(v[2])}</code></td><td class="ty">${esc(v[1])}</td></tr>`).join('')}</tbody></table></details>`}
+  $('dbg-vars').innerHTML=h;
+  // call stack
+  $('dbg-stack').innerHTML=`<h4>Call stack</h4><ol class="stack">${s.stack.map((f,k)=>`<li><button data-f="${k}" aria-pressed="${k===fi}">${esc(f.name)} <span class="small">line ${f.line}</span></button></li>`).reverse().join('')}</ol>`;
+  // watches
+  $('dbg-watch').innerHTML=`<h4>Watch</h4>${dbgWatches.length?`<table class="vars"><tbody>${dbgWatches.map((w,k)=>`<tr><td><code>${esc(w)}</code></td><td><code>${esc(s.watch&&s.watch[k]!=null?s.watch[k]:'(press Debug again)')}</code></td><td><button class="x" data-w="${k}" aria-label="Remove watch">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="small">Add an expression such as <code>total * 2</code> or <code>len(items)</code> to see its value at every step.</p>'}<div class="row"><input id="dbg-wnew" type="text" placeholder="Expression to watch" autocomplete="off" spellcheck="false"><button class="btn" id="dbg-wadd">Add</button></div>`;
+  // output so far
+  out.textContent='';append(d.out.slice(0,s.out));if(last&&d.err)append('\n'+d.err+'\n','err');
+  // buttons
+  $('dbg-back').disabled=$('dbg-first').disabled=$('dbg-rcont').disabled=d.i===0;
+  $('dbg-into').disabled=$('dbg-over').disabled=$('dbg-cont').disabled=$('dbg-end').disabled=last;
+  $('dbg-out').disabled=last||s.stack.length<2;
+  status(`Debugging: step ${d.i+1} of ${n}.`)}
+function dbgStep(kind){
+  if(!dbg)return;const d=dbg,i=d.i,s=d.steps[i],dp=depth(s),bps=bpLines();let k=-1;
+  if(kind==='into')k=i+1;
+  else if(kind==='back')k=i-1;
+  else if(kind==='over')k=dbgFind(i+1,1,t=>depth(t)<=dp&&t.ev!=='call');
+  else if(kind==='out')k=dbgFind(i+1,1,t=>depth(t)<dp);
+  else if(kind==='cont'){k=dbgFind(i+1,1,t=>t.ev==='line'&&bps.includes(t.line));if(k<0)k=d.steps.length-1}
+  else if(kind==='rcont'){k=dbgFind(i-1,-1,t=>t.ev==='line'&&bps.includes(t.line));if(k<0)k=0}
+  else if(kind==='first')k=0;else if(kind==='end')k=d.steps.length-1;
+  if(k<0)k=d.steps.length-1;dbgGo(k)}
+function addWatch(expr){expr=String(expr||'').trim();if(!expr||dbgWatches.includes(expr))return;dbgWatches.push(expr);if(dbgWatches.length>10)dbgWatches.shift();store.set('ppl-watches',dbgWatches);rerecord()}
+function rerecord(){if(!dbg||userBusy())return;const k=dbg.i,code=dbg.code,prev=lastTraceRun;exitDebug(true);
+  const pre=prev?prev.pre:lines($('stdin').value),inputs=prev?prev.inputs.slice():[],files=runFiles();
+  liveRun={code,files,pre,inputs,trace:true};pendingKeep=k;status('Recording again with your new watch…');
+  runJob(code,pre.concat(inputs),false,files,true,traceOpts())}
+let pendingKeep=null,lastTraceRun=null;
+
+/* ---------- files: run with extra files, download, open ---------- */
+function runFiles(){if(mode==='pg'){const o={};for(const f of pg.files)if(f.name!=='main.py')o[f.name]=f.code;return o}return cur&&cur.files||null}
+let dlNS=null;(async()=>{try{if(window.claude&&window.claude.use)dlNS=await window.claude.use('downloads')}catch(e){}})();
+async function download(name,text){if(dlNS){try{await dlNS.save({filename:name,data:text});status(`Saved ${name}.`)}catch(e){status('The download was cancelled or blocked. You can copy the code instead.')}return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/x-python'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);status(`Downloaded ${name}.`)}catch(e){status('Downloading is blocked here. Copy the code instead.')}}
+const safeName=t=>String(t||'my_code').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40)||'my_code';
+
+/* ---------- playground ---------- */
+let pg=store.get('ppl-pg',null);
+if(!pg||!Array.isArray(pg.files)||!pg.files.length)pg={files:[{name:'main.py',code:'# Playground: write any Python here.\n# Add more files (like helper.py or data.txt) and import or open them from main.py.\n\nname = input("What is your name? ")\nprint(f"Hello, {name}!")\n'}],cur:'main.py'};
+let pgPrev=null;
+function pgFile(n){return pg.files.find(f=>f.name===(n||pg.cur))}
+function pgSave(){if(mode!=='pg')return;const f=pgFile();if(f)f.code=getCode();store.set('ppl-pg',pg)}
+function pgOpen(name){pgSave();exitDebug(true);pg.cur=name;setCode(pgFile().code);pgRender();store.set('ppl-pg',pg);clearLint();scheduleLint()}
+function pgRender(){$('fname').textContent=pg.cur;
+  $('meta').innerHTML='<span>Playground</span><span>Saved in this browser</span>';$('title').textContent='Playground';
+  $('prompt').innerHTML=`<p>Write any Python you like. <b>Run</b> and <b>Debug</b> always start from <code>main.py</code>. Other files are saved next to it, so you can <code>import helper</code> or <code>open("data.txt")</code>.</p>
+  <div class="files" role="tablist" aria-label="Files">${pg.files.map(f=>`<span class="file${f.name===pg.cur?' on':''}"><button data-open="${esc(f.name)}" aria-pressed="${f.name===pg.cur}">${esc(f.name)}</button>${f.name==='main.py'?'':`<button class="x" data-ren="${esc(f.name)}" aria-label="Rename ${esc(f.name)}">✎</button><button class="x" data-del="${esc(f.name)}" aria-label="Delete ${esc(f.name)}">×</button>`}</span>`).join('')}</div>
+  <div class="row"><button class="btn" id="pg-new">+ New file</button><button class="btn" id="pg-openf">Open from device</button><button class="btn" id="pg-dl">Download ${esc(pg.cur)}</button></div>
+  <div class="row" id="pg-ask" hidden><input type="text" id="pg-name" placeholder="helper.py or data.txt" autocomplete="off" spellcheck="false"><button class="btn pri" id="pg-ok">OK</button><button class="btn" id="pg-cancel">Cancel</button></div>
+  <p class="small" id="pg-msg"></p>`}
+function pgAsk(initial,done){$('pg-ask').hidden=false;const inp=$('pg-name');inp.value=initial||'';inp.focus();
+  const ok=()=>{const v=inp.value.trim();const bad=!/^[A-Za-z_][\w\-]*\.(py|txt|json|csv|md)$/.test(v)?'Use a name like helper.py, data.txt, scores.json or list.csv.':pg.files.some(f=>f.name===v)&&v!==initial?'There is already a file with that name.':'';
+    if(bad){$('pg-msg').textContent=bad;return}$('pg-ask').hidden=true;done(v)};
+  $('pg-ok').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}};$('pg-cancel').onclick=()=>{$('pg-ask').hidden=true;$('pg-msg').textContent=''}}
+function enterPg(){
+  pgPrev={mode,cur,code:getCode()};exitDebug(true);mode='pg';
+  ['ex','pj','bk','pg'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k==='pg')));document.body.classList.add('pgmode');
+  renderCols();renderChips();renderSrc();renderBkNav();
+  cur={t:'Playground',p:'',s:'',key:'pg',pg:true};$('sol').hidden=true;$('checkmsg').hidden=true;setProblem(null);
+  if(!pgFile())pg.cur='main.py';setCode(pgFile().code);pgRender();out.textContent='';status('Playground ready. Your files are saved in this browser.');clearLint();scheduleLint()}
+function leavePg(m){
+  pgSave();exitDebug(true);document.body.classList.remove('pgmode');const p=pgPrev;pgPrev=null;mode=m;
+  ['ex','pj','bk','pg'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();
+  if(p&&p.mode===m&&p.cur&&!p.cur.pg){show(p.cur,p.code);if(m==='bk')renderBkNav()}else if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
+$('prompt').addEventListener('click',e=>{if(mode!=='pg')return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open){pgOpen(b.dataset.open);return}
+  if(b.dataset.del){const n=b.dataset.del;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Delete?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.classList.remove('warn')}},3000);return}
+    pg.files=pg.files.filter(f=>f.name!==n);if(pg.cur===n){pg.cur='main.py';setCode(pgFile().code)}store.set('ppl-pg',pg);pgRender();return}
+  if(b.dataset.ren){const n=b.dataset.ren;pgAsk(n,v=>{pgSave();const f=pgFile(n);f.name=v;if(pg.cur===n)pg.cur=v;store.set('ppl-pg',pg);pgRender()});return}
+  if(b.id==='pg-new'){pgAsk('',v=>{pgSave();pg.files.push({name:v,code:v.endsWith('.py')?`# ${v}\n`:''});pg.cur=v;setCode(pgFile().code);store.set('ppl-pg',pg);pgRender()});return}
+  if(b.id==='pg-openf'){$('openfile').click();return}
+  if(b.id==='pg-dl'){pgSave();download(pg.cur,pgFile().code)}});
+$('openfile').onchange=async()=>{const f=$('openfile').files[0];$('openfile').value='';if(!f)return;
+  if(f.size>300000){status('That file is too big (over 300 KB).');return}
+  const text=await f.text();
+  if(mode==='pg'){pgSave();let name=f.name.replace(/[^\w.\-]/g,'_');if(!/\.(py|txt|json|csv|md)$/.test(name))name+='.txt';
+    const ex=pgFile(name);if(ex)ex.code=text;else pg.files.push({name,code:text});pg.cur=name;setCode(text);store.set('ppl-pg',pg);pgRender();status(`Opened ${name}.`)}
+  else{setCode(text);save();status(`Opened ${f.name} in the editor.`)}};
+
+/* ---------- toolbar and debugger events ---------- */
+$('edbar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.id;if(b.classList.contains('mi')&&!['ed-smaller','ed-bigger'].includes(id))$('edmore').open=false;
+  const need=()=>{if(!cm){status('This tool needs the full editor, which could not load. Check your connection and reload.');return false}return true};
+  if(id==='ed-find'){if(need())cm.execCommand('find')}
+  else if(id==='ed-replace'){if(need())cm.execCommand('replace')}
+  else if(id==='ed-goto'){if(need())cm.execCommand('jumpToLine')}
+  else if(id==='ed-comment'){if(need()){cm.toggleComment({indent:true});cm.focus()}}
+  else if(id==='ed-smaller'){edPrefs.fs=Math.max(11,edPrefs.fs-1);store.set('ppl-edprefs',edPrefs);applyEdPrefs()}
+  else if(id==='ed-bigger'){edPrefs.fs=Math.min(26,edPrefs.fs+1);store.set('ppl-edprefs',edPrefs);applyEdPrefs()}
+  else if(id==='ed-theme'){edPrefs.light=!edPrefs.light;store.set('ppl-edprefs',edPrefs);applyEdPrefs()}
+  else if(id==='ed-ac'){edPrefs.ac=!edPrefs.ac;store.set('ppl-edprefs',edPrefs);applyEdPrefs();status(edPrefs.ac?'Autocomplete is on. Press Ctrl + Space any time.':'Autocomplete is off. Press Ctrl + Space to ask for suggestions.')}
+  else if(id==='ed-dl'){const name=mode==='pg'?pg.cur:safeName(cur&&cur.t)+'.py';if(mode==='pg')pgSave();download(name,getCode())}
+  else if(id==='ed-open'){$('openfile').click()}};
+$('debug').onclick=()=>debugRun(mode==='pg'?(pgSave(),pgFile('main.py').code):getCode());
+$('dbgbar').onclick=e=>{const b=e.target.closest('button[data-s]');if(b)dbgStep(b.dataset.s)};
+$('dbg-stop').onclick=()=>{exitDebug();out.textContent=''};
+$('dbg-pos').oninput=()=>dbgGo(+$('dbg-pos').value);
+$('dbg-stack').onclick=e=>{const b=e.target.closest('button[data-f]');if(!b||!dbg)return;dbg.frame=+b.dataset.f;dbgRender()};
+$('dbg-watch').onclick=e=>{const x=e.target.closest('button[data-w]');if(x){dbgWatches.splice(+x.dataset.w,1);store.set('ppl-watches',dbgWatches);dbgRender();return}
+  if(e.target.id==='dbg-wadd')addWatch($('dbg-wnew').value)};
+$('dbg-watch').addEventListener('keydown',e=>{if(e.target.id==='dbg-wnew'&&e.key==='Enter'){e.preventDefault();addWatch(e.target.value)}});
+document.addEventListener('keydown',e=>{if(!dbg)return;const t=e.target;if(t&&(t.id==='dbg-wnew'||t.classList&&t.classList.contains('livein')))return;
+  const map={F10:'over',F11:e.shiftKey?'out':'into',F5:e.shiftKey?'rcont':'cont'};const k=map[e.key];if(k){e.preventDefault();dbgStep(k)}});
 /* ---------- start ---------- */
 const saved=store.get('ppl-cur',null);
-initEditor();renderSync();
+initEditor();applyEdPrefs();renderSync();
 renderUpto();renderSrc();$('diff').value=diff;
 if(saved&&saved.e&&saved.e.s){mode=saved.mode||'ex';topic=saved.topic||'mix';ptopic=saved.ptopic||'any';['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===mode)));renderCols();renderChips();renderSrc();show(saved.e,saved.code)}
 else{renderChips();show(builtIn())}

@@ -22,3 +22,11 @@ services:
       # Without it, sync codes and limits are kept in SQLite and reset when the free server restarts.
       - key: DATABASE_URL
         sync: false
+      # Email sign-in (optional). Sends codes over HTTPS, which works on the free plan.
+      # Get a free key at brevo.com (300 emails a day) and verify the sender address there.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: SITE_URL
+        sync: false

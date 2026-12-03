@@ -10,20 +10,33 @@ Claude-powered or stored features. Your Anthropic API key stays on this server.
     POST /api/explain       "Explain my error": a hint from Claude, never the answer
     POST /api/sync          save progress under a sync code (creates one if needed)
     GET  /api/sync/<code>   load progress saved under a sync code
+    POST /api/auth/start    email a 6-digit sign-in code and link
+    POST /api/auth/verify   sign in with the code (or the link's token)
+    POST /api/auth/logout   sign out this device
+    GET  /api/me            who is signed in, with their saved progress
+    POST /api/me/progress   save progress to the signed-in account
 
 Settings (environment variables):
     ANTHROPIC_API_KEY   required for the Claude features
     MODEL               Claude model ID (default: claude-sonnet-5-5)
     PER_IP_HOURLY       Claude requests one visitor can make per hour (default: 30)
     DAILY_LIMIT         Claude requests for the whole site per day (default: 500)
-    DATABASE_URL        PostgreSQL URL for sync codes and limits that survive restarts
+    DATABASE_URL        PostgreSQL URL for accounts, sync codes and limits that survive restarts
+    BREVO_API_KEY       turns on email sign-in through Brevo (free: 300 emails a day)
+    RESEND_API_KEY      or through Resend instead
+    EMAIL_FROM          the address sign-in emails come from (verified with your email service)
+    EMAIL_FROM_NAME     the sender name (default: Python Practice Lab)
+    SITE_URL            your site's address, used in sign-in links (default: worked out from the request)
     SQLITE_PATH         SQLite file used when DATABASE_URL is not set (default: practice_lab.db)
 """
 
+import hashlib
 import json
 import os
 import re
 import secrets
+import time
+import urllib.request
 
 from flask import Flask, jsonify, request, send_from_directory
 
@@ -35,6 +48,14 @@ PER_IP_HOURLY = int(os.environ.get('PER_IP_HOURLY', '30'))
 DAILY_LIMIT = int(os.environ.get('DAILY_LIMIT', '500'))
 SYNC_PER_IP_HOURLY = 240
 API_KEY = os.environ.get('ANTHROPIC_API_KEY', '').strip()
+BREVO_API_KEY = os.environ.get('BREVO_API_KEY', '').strip()
+RESEND_API_KEY = os.environ.get('RESEND_API_KEY', '').strip()
+EMAIL_FROM = os.environ.get('EMAIL_FROM', '').strip()
+EMAIL_FROM_NAME = os.environ.get('EMAIL_FROM_NAME', 'Python Practice Lab').strip()
+SITE_URL = os.environ.get('SITE_URL', '').strip().rstrip('/')
+EMAIL_DAILY_LIMIT = int(os.environ.get('EMAIL_DAILY_LIMIT', '250'))
+EMAIL_ON = bool(EMAIL_FROM and (BREVO_API_KEY or RESEND_API_KEY))
+CODE_MINUTES = 15
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=None)
@@ -192,7 +213,7 @@ def library():
 
 @app.get('/api/health')
 def health():
-    return jsonify(ok=True, ai=client is not None, sync=True, storage=storage.backend())
+    return jsonify(ok=True, ai=client is not None, sync=True, email_login=EMAIL_ON, storage=storage.backend())
 
 
 @app.post('/api/generate')
@@ -300,6 +321,151 @@ def sync_load(code):
     if state is None:
         return jsonify(error='That sync code was not found.'), 404
     return jsonify(code=code, state=state)
+
+
+# ---------- email sign-in ----------
+EMAIL_RE = re.compile(r'^[^@\s]{1,64}@[^@\s]{1,190}\.[A-Za-z]{2,}$')
+
+
+def _hash(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _site_base():
+    if SITE_URL:
+        return SITE_URL
+    proto = request.headers.get('X-Forwarded-Proto', request.scheme)
+    return f"{proto}://{request.host}"
+
+
+def send_email(to, subject, text, html):
+    """Send one email through Brevo or Resend over HTTPS (SMTP ports are blocked on Render's free plan)."""
+    if BREVO_API_KEY:
+        url = 'https://api.brevo.com/v3/smtp/email'
+        body = {'sender': {'name': EMAIL_FROM_NAME, 'email': EMAIL_FROM}, 'to': [{'email': to}],
+                'subject': subject, 'textContent': text, 'htmlContent': html}
+        headers = {'api-key': BREVO_API_KEY}
+    else:
+        url = 'https://api.resend.com/emails'
+        body = {'from': f'{EMAIL_FROM_NAME} <{EMAIL_FROM}>', 'to': [to], 'subject': subject, 'text': text, 'html': html}
+        headers = {'Authorization': f'Bearer {RESEND_API_KEY}'}
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST',
+                                 headers={**headers, 'Content-Type': 'application/json', 'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        if resp.status >= 300:
+            raise RuntimeError(f'email service answered {resp.status}')
+
+
+def _signin_email(code, link):
+    text = (f"Your Python Practice Lab sign-in code is {code}\n\n"
+            f"Or open this link to sign in: {link}\n\n"
+            f"The code works for {CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.")
+    html = f"""<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px;color:#0a0a0a">
+<p style="font-size:18px;font-weight:bold;margin:0 0 12px">Python Practice Lab</p>
+<p>Your sign-in code is:</p>
+<p style="font-size:34px;font-weight:bold;letter-spacing:6px;margin:8px 0 18px;font-family:monospace">{code}</p>
+<p><a href="{link}" style="display:inline-block;background:#00a86b;color:#04140d;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Sign in to Python Practice Lab</a></p>
+<p style="color:#555;font-size:13px">The code works for {CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.</p></div>"""
+    return text, html
+
+
+def _start_session(email):
+    token = secrets.token_urlsafe(32)
+    storage.create_session(_hash(token), email)
+    storage.delete_login(email)
+    state = storage.get_state('u:' + email) or {'solved': {}, 'bkdone': {}, 'review': {}}
+    return jsonify(session=token, email=email, state=state)
+
+
+def _current_email():
+    auth = request.headers.get('Authorization', '')
+    if not auth.startswith('Bearer '):
+        return None
+    token = auth[7:].strip()
+    return storage.session_email(_hash(token)) if 20 <= len(token) <= 100 else None
+
+
+@app.post('/api/auth/start')
+def auth_start():
+    if not EMAIL_ON:
+        return jsonify(error='Email sign-in is not set up on this server.'), 503
+    body = request.get_json(silent=True) or {}
+    email = str(body.get('email', '')).strip().lower()[:254]
+    if not EMAIL_RE.match(email):
+        return jsonify(error='Please enter a valid email address.'), 400
+    reason = (storage.allow('mailip:' + _client_ip(), 10) or storage.allow('mail:' + email, 5)
+              or storage.allow('mail:all', 10_000, EMAIL_DAILY_LIMIT))
+    if reason:
+        return jsonify(error='Too many codes were requested. Please wait a while and try again.'), 429
+    code = f'{secrets.randbelow(1_000_000):06d}'
+    token = secrets.token_urlsafe(24)
+    storage.save_login(email, _hash(email + ':' + code), _hash(token), time.time() + CODE_MINUTES * 60)
+    text, html = _signin_email(code, f'{_site_base()}/?login={token}')
+    try:
+        send_email(email, f'Your sign-in code: {code}', text, html)
+    except Exception as err:
+        app.logger.warning('Email send failed: %s', err)
+        return jsonify(error='We could not send the email. Please try again in a minute.'), 502
+    return jsonify(ok=True)
+
+
+@app.post('/api/auth/verify')
+def auth_verify():
+    reason = storage.allow('verify:' + _client_ip(), 30)
+    if reason:
+        return jsonify(error='Too many tries. Please wait a while and try again.'), 429
+    body = request.get_json(silent=True) or {}
+    token = str(body.get('token', '')).strip()
+    if token:
+        found = storage.login_by_token(_hash(token)[:64])
+        if not found or found[1] < time.time():
+            return jsonify(error='That sign-in link has expired or was already used. Ask for a new code.'), 400
+        return _start_session(found[0])
+    email = str(body.get('email', '')).strip().lower()[:254]
+    code = re.sub(r'\D', '', str(body.get('code', '')))[:6]
+    row = storage.get_login(email) if EMAIL_RE.match(email) else None
+    if not row or row[1] < time.time():
+        return jsonify(error='That code has expired. Ask for a new one.'), 400
+    if row[2] >= 5:
+        return jsonify(error='Too many wrong codes. Ask for a new one.'), 400
+    if not secrets.compare_digest(row[0], _hash(email + ':' + code)):
+        storage.bump_attempts(email)
+        return jsonify(error='That code is not right. Check the email and try again.'), 400
+    return _start_session(email)
+
+
+@app.post('/api/auth/logout')
+def auth_logout():
+    auth = request.headers.get('Authorization', '')
+    if auth.startswith('Bearer '):
+        storage.delete_session(_hash(auth[7:].strip()))
+    return jsonify(ok=True)
+
+
+@app.get('/api/me')
+def me():
+    email = _current_email()
+    if not email:
+        return jsonify(error='Please sign in again.'), 401
+    return jsonify(email=email, state=storage.get_state('u:' + email) or {'solved': {}, 'bkdone': {}, 'review': {}})
+
+
+@app.post('/api/me/progress')
+def me_progress():
+    email = _current_email()
+    if not email:
+        return jsonify(error='Please sign in again.'), 401
+    reason = storage.allow('sync:' + _client_ip(), SYNC_PER_IP_HOURLY)
+    if reason:
+        return jsonify(error=reason), 429
+    if len(request.get_data() or b'') > 400_000:
+        return jsonify(error='Progress is too large to save.'), 413
+    body = request.get_json(silent=True) or {}
+    state = _clean_state(body.get('state'))
+    old = storage.get_state('u:' + email)
+    merged = state if (body.get('replace') or old is None) else _merge(old, state)
+    storage.put_state('u:' + email, merged)
+    return jsonify(email=email, state=merged)
 
 
 if __name__ == '__main__':
