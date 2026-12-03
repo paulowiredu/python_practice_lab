@@ -80,3 +80,58 @@ def test_rate_limit(tmp_path, monkeypatch):
     c = module.app.test_client()
     codes = [c.post('/api/explain', json={'code': 'a', 'problem': 'b'}).status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+def load_mail_app(tmp_path, monkeypatch):
+    monkeypatch.setenv('BREVO_API_KEY', 'test')
+    monkeypatch.setenv('EMAIL_FROM', 'lab@example.com')
+    module = load_app(tmp_path, monkeypatch)
+    sent = []
+    module.send_email = lambda to, subject, text, html: sent.append((to, subject, text))
+    return module, module.app.test_client(), sent
+
+
+def test_email_off_without_settings(client):
+    assert client.get('/api/health').get_json()['email_login'] is False
+    assert client.post('/api/auth/start', json={'email': 'a@b.com'}).status_code == 503
+
+
+def test_email_sign_in_with_code(tmp_path, monkeypatch):
+    module, c, sent = load_mail_app(tmp_path, monkeypatch)
+    assert c.get('/api/health').get_json()['email_login'] is True
+    assert c.post('/api/auth/start', json={'email': 'not-an-email'}).status_code == 400
+    assert c.post('/api/auth/start', json={'email': 'Ama@Example.com'}).status_code == 200
+    to, subject, text = sent[-1]
+    code = subject.split()[-1]
+    assert to == 'ama@example.com' and len(code) == 6 and '/?login=' in text
+    bad = '000000' if code != '000000' else '111111'
+    assert c.post('/api/auth/verify', json={'email': 'ama@example.com', 'code': bad}).status_code == 400
+    r = c.post('/api/auth/verify', json={'email': 'ama@example.com', 'code': code})
+    assert r.status_code == 200
+    session = r.get_json()['session']
+    # the code can't be used twice
+    assert c.post('/api/auth/verify', json={'email': 'ama@example.com', 'code': code}).status_code == 400
+    h = {'Authorization': 'Bearer ' + session}
+    assert c.get('/api/me').status_code == 401
+    assert c.get('/api/me', headers=h).get_json()['email'] == 'ama@example.com'
+    c.post('/api/me/progress', headers=h, json={'state': {'solved': {'4': 2}, 'bkdone': {'t-ch2-1': 1}}})
+    c.post('/api/me/progress', headers=h, json={'state': {'solved': {'5': 1}, 'bkdone': {'t-ch2-2': 1}}})
+    state = c.get('/api/me', headers=h).get_json()['state']
+    assert state['solved'] == {'4': 2, '5': 1} and set(state['bkdone']) == {'t-ch2-1', 't-ch2-2'}
+    c.post('/api/auth/logout', headers=h)
+    assert c.get('/api/me', headers=h).status_code == 401
+
+
+def test_email_sign_in_with_link_and_lockout(tmp_path, monkeypatch):
+    module, c, sent = load_mail_app(tmp_path, monkeypatch)
+    c.post('/api/auth/start', json={'email': 'kofi@example.com'})
+    token = sent[-1][2].split('/?login=')[1].split()[0]
+    r = c.post('/api/auth/verify', json={'token': token})
+    assert r.status_code == 200 and r.get_json()['email'] == 'kofi@example.com'
+    assert c.post('/api/auth/verify', json={'token': token}).status_code == 400
+    c.post('/api/auth/start', json={'email': 'kofi@example.com'})
+    code = sent[-1][1].split()[-1]
+    wrong = '%06d' % ((int(code) + 1) % 1_000_000)
+    for _ in range(5):
+        c.post('/api/auth/verify', json={'email': 'kofi@example.com', 'code': wrong})
+    assert c.post('/api/auth/verify', json={'email': 'kofi@example.com', 'code': code}).status_code == 400
