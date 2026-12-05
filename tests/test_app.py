@@ -59,7 +59,7 @@ def test_sync_round_trip(client):
 
 def test_sync_drops_junk(client):
     r = client.post('/api/sync', json={'state': {'solved': {'<script>': 5, 'ok': 'x'}, 'evil': 1}})
-    assert r.get_json()['state'] == {'solved': {'ok': 0}, 'bkdone': {}, 'review': {}}
+    assert r.get_json()['state'] == {'solved': {'ok': 0}, 'bkdone': {}, 'review': {}, 'hist': {'ex': [], 'pj': []}}
 
 
 def test_explain_with_fake_claude(tmp_path, monkeypatch):
@@ -135,3 +135,17 @@ def test_email_sign_in_with_link_and_lockout(tmp_path, monkeypatch):
     for _ in range(5):
         c.post('/api/auth/verify', json={'email': 'kofi@example.com', 'code': wrong})
     assert c.post('/api/auth/verify', json={'email': 'kofi@example.com', 'code': code}).status_code == 400
+
+
+def test_history_sync(client):
+    e = {'t': 'Order total', 's': 'print(1)', 'tag': 'Ch 2'}
+    r = client.post('/api/sync', json={'state': {'hist': {'ex': [{'hid': 'a1', 'e': e, 'code': 'x = 1', 'solved': False, 'at': 1, 'c': 1}]}}})
+    code = r.get_json()['code']
+    r = client.post('/api/sync', json={'code': code, 'state': {'hist': {'ex': [
+        {'hid': 'a1', 'e': e, 'code': 'x = 2', 'solved': True, 'at': 5, 'c': 1},
+        {'hid': 'b2', 'e': dict(e, t='Fuel cost'), 'code': None, 'solved': False, 'at': 3, 'c': 3},
+        {'hid': '<bad>', 'e': e}, {'hid': 'c3', 'e': {'t': 'no solution'}}]}}})
+    ex = r.get_json()['state']['hist']['ex']
+    assert [h['hid'] for h in ex] == ['a1', 'b2']
+    assert ex[0]['solved'] is True and ex[0]['code'] == 'x = 2'
+    assert client.get(f'/api/sync/{code}').get_json()['state']['hist']['pj'] == []
