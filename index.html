@@ -304,6 +304,9 @@ dialog.signin input:focus{outline:2px solid var(--em);border-color:var(--em)}
 :root[data-theme=dark] .si-msg.bad{color:#ff9db4}
 .appbar{color:var(--ink)}
 @media(max-width:560px){.appbar h1{display:none}.acctbtn{max-width:120px}}
+
+.hcount{margin:-2px 0 10px;color:var(--mut)}
+.pgmode #hnav,.pgmode #hcount{display:none!important}
 </style>
 </head>
 <body>
@@ -371,6 +374,12 @@ dialog.signin input:focus{outline:2px solid var(--em);border-color:var(--em)}
         <select id="bkjump" aria-label="Jump to an exercise"></select>
         <button class="btn" id="nextun">Next unsolved →</button>
       </div>
+      <div class="bknav" id="hnav" hidden>
+        <button class="btn sq" id="hprev" aria-label="Previous exercise">←</button>
+        <select id="hjump" aria-label="Your recent exercises"></select>
+        <button class="btn sq" id="hnext" aria-label="Next exercise in your history">→</button>
+      </div>
+      <p class="small hcount" id="hcount" hidden></p>
       <div class="meta" id="meta"></div>
       <h2 id="title">Loading…</h2>
       <div class="prompt" id="prompt"></div>
@@ -2339,16 +2348,17 @@ function renderChips(){
 }
 /* ---------- progress persistence and sync ---------- */
 let syncMode=null,dbRef=null,syncCode=store.get('ppl-synccode',''),syncT=null,syncBusy=false,syncAgain=false,syncReplace=false,syncNote='';
-const progressState=()=>({solved,bkdone,review,at:Date.now()});
+const progressState=()=>({solved,bkdone,review,hist:histForSync(),at:Date.now()});
 function mergeState(o){if(!o||typeof o!=='object')return false;let ch=false;
   for(const k in o.solved||{}){const v=+o.solved[k]||0;if(v>(solved[k]||0)){solved[k]=v;ch=true}}
   for(const k in o.bkdone||{}){if(o.bkdone[k]&&!bkdone[k]){bkdone[k]=1;ch=true}}
   for(const k in o.review||{}){const r=o.review[k];if(r&&!review[k]&&!bkdone[k]&&typeof r.set==='string'){review[k]={set:r.set,idx:+r.idx||0,t:String(r.t||''),at:+r.at||Date.now()};ch=true}}
   for(const k in review)if(bkdone[k]){delete review[k];ch=true}
+  if(histMerge(o.hist))ch=true;
   return ch}
-function storeLocal(){store.set('ppl-solved',solved);store.set('ppl-bkdone',bkdone);store.set('ppl-review',review)}
+function storeLocal(){store.set('ppl-solved',solved);store.set('ppl-bkdone',bkdone);store.set('ppl-review',review);histStore()}
 function persist(replace){storeLocal();if(replace)syncReplace=true;scheduleSync()}
-function afterMerge(){storeLocal();renderProg();if(mode==='bk'){renderCols();renderChips();renderBkNav()}}
+function afterMerge(){storeLocal();renderProg();if(mode==='bk'){renderCols();renderChips();renderBkNav()}else{renderHistNav();const h=histEntry();if(h&&h.solved&&!$('done').disabled){$('done').disabled=true;$('done').textContent='Solved ✓'}}}
 function scheduleSync(){if(!syncMode||(syncMode==='server'&&!syncCode))return;if(syncMode==='account'&&!acct)return;clearTimeout(syncT);syncT=setTimeout(pushSync,1200)}
 async function pushSync(){if(syncBusy){syncAgain=true;return}syncBusy=true;const replace=syncReplace;syncReplace=false;
   try{
@@ -2566,7 +2576,7 @@ async function aiGen(sp){
 let generating=false;
 async function next(){
   if(mode==='bk'){const s=bkSet();bkGo(cur&&cur.bk&&s&&cur.set===s.id?cur.idx+1:(s?bkpos[s.id]||0:0),1);return}
-  if(generating)return;generating=true;$('next').disabled=true;
+  if(generating)return;histCode();generating=true;$('next').disabled=true;
   try{show(await generate())}finally{generating=false;$('next').disabled=false;$('showsol').disabled=false}
 }
 function show(e,code){$('fname').textContent=e&&e.files&&Object.keys(e.files).length?'main.py  (+ '+Object.keys(e.files).join(', ')+')':'main.py';exitDebug(true);clearLint();
@@ -2598,11 +2608,12 @@ function show(e,code){$('fname').textContent=e&&e.files&&Object.keys(e.files).le
   const was=e.bk&&bkdone[e.id];$('done').disabled=!!was;$('done').textContent=was?'Solved ✓':'Mark as solved';
   $('out').textContent='';$('checkmsg').hidden=true;setProblem(null);clearErrLine();
   $('next').textContent=mode==='bk'?'Next →':mode==='ex'?'New exercise →':'New project →';
-  renderBkNav();
+  if(!e.bk&&(mode==='ex'||mode==='pj')){histAdd(e);const h=histEntry();if(h&&h.solved){$('done').disabled=true;$('done').textContent='Solved ✓'}}
+  renderBkNav();renderHistNav();
   save();
 }
 const starter=e=>e.st||`# ${e.t}\n# Write your solution below.\n\n`;
-function save(){if(mode==='pg'){pgSave();return}store.set('ppl-cur',{e:cur,code:getCode(),mode,topic,ptopic})}
+function save(){if(mode==='pg'){pgSave();return}if(mode==='ex'||mode==='pj')histCode();store.set('ppl-cur',{e:cur,code:getCode(),mode,topic,ptopic})}
 /* ---------- code editor ---------- */
 let cm=null,errMark=null;
 const getCode=()=>cm?cm.getValue():$('code').value;
@@ -2803,7 +2814,7 @@ async function checkAnswer(){
 }
 
 /* ---------- events ---------- */
-function setMode(m){if(mode===m)return;if(mode==='pg'){leavePg(m);return}if(m==='pg'){enterPg();return}exitDebug(true);mode=m;['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
+function setMode(m){if(mode===m)return;if(mode==='ex'||mode==='pj')histCode();if(mode==='pg'){leavePg(m);return}if(m==='pg'){enterPg();return}exitDebug(true);mode=m;['ex','pj','bk'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();if(m==='bk')bkGo(bkpos[bkset]||0);else if(hist[m]&&hist[m].length)histOpen(hist[m].length-1);else next()}
 $('t-ex').onclick=()=>setMode('ex');
 $('t-pj').onclick=()=>setMode('pj');
 $('t-bk').onclick=()=>setMode('bk');
@@ -2837,7 +2848,7 @@ $('s-bi').onclick=()=>{if(src==='bi')return;src='bi';store.set('ppl-src',src);re
 $('diff').onchange=()=>{diff=$('diff').value;store.set('ppl-diff',diff)};
 $('upto').onchange=()=>{upto=+$('upto').value;store.set('ppl-upto',upto);renderSrc();renderChips()};
 $('reset').onclick=()=>{if(mode==='pg')return;setCode(starter(cur));save()};
-$('done').onclick=()=>{if(cur.bk){bkdone[cur.id]=1;delete review[cur.id];renderChips();renderBkNav();renderCols();$('meta').insertAdjacentHTML('beforeend','<span>Solved ✓</span>')}else{solved[cur.key]=(solved[cur.key]||0)+1}persist();renderProg();$('done').disabled=true;$('done').textContent='Solved ✓'};
+$('done').onclick=()=>{if(cur.bk){bkdone[cur.id]=1;delete review[cur.id];renderChips();renderBkNav();renderCols();$('meta').insertAdjacentHTML('beforeend','<span>Solved ✓</span>')}else{const h=histEntry();if(!(h&&h.solved))solved[cur.key]=(solved[cur.key]||0)+1;if(h){h.code=getCode();h.solved=true;h.at=Date.now();histStore()}}persist();renderProg();$('done').disabled=true;$('done').textContent='Solved ✓';renderHistNav()};
 $('clearprog').onclick=()=>{if($('clearprog').dataset.c){solved={};bkdone={};review={};persist(true);renderProg();if(mode==='bk'){renderCols();renderChips();renderBkNav()}$('clearprog').textContent='Reset progress';delete $('clearprog').dataset.c}else{$('clearprog').dataset.c=1;$('clearprog').textContent='Tap again to confirm'}};
 let st;$('code').addEventListener('input',()=>{clearTimeout(st);st=setTimeout(save,400);if(dbg)exitDebug(true);scheduleLint()});
 $('code').addEventListener('keydown',e=>{
@@ -3012,7 +3023,7 @@ function enterPg(){
 function leavePg(m){
   pgSave();exitDebug(true);document.body.classList.remove('pgmode');const p=pgPrev;pgPrev=null;mode=m;
   ['ex','pj','bk','pg'].forEach(k=>$('t-'+k).setAttribute('aria-selected',String(k===m)));renderCols();renderChips();renderSrc();
-  if(p&&p.mode===m&&p.cur&&!p.cur.pg){show(p.cur,p.code);if(m==='bk')renderBkNav()}else if(m==='bk')bkGo(bkpos[bkset]||0);else next()}
+  if(p&&p.mode===m&&p.cur&&!p.cur.pg){show(p.cur,p.code);if(m==='bk')renderBkNav()}else if(m==='bk')bkGo(bkpos[bkset]||0);else if(hist[m]&&hist[m].length)histOpen(hist[m].length-1);else next()}
 $('prompt').addEventListener('click',e=>{if(mode!=='pg')return;const b=e.target.closest('button');if(!b)return;
   if(b.dataset.open){pgOpen(b.dataset.open);return}
   if(b.dataset.del){const n=b.dataset.del;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Delete?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.classList.remove('warn')}},3000);return}
@@ -3051,6 +3062,41 @@ $('dbg-watch').onclick=e=>{const x=e.target.closest('button[data-w]');if(x){dbgW
 $('dbg-watch').addEventListener('keydown',e=>{if(e.target.id==='dbg-wnew'&&e.key==='Enter'){e.preventDefault();addWatch(e.target.value)}});
 document.addEventListener('keydown',e=>{if(!dbg)return;const t=e.target;if(t&&(t.id==='dbg-wnew'||t.classList&&t.classList.contains('livein')))return;
   const map={F10:'over',F11:e.shiftKey?'out':'into',F5:e.shiftKey?'rcont':'cont'};const k=map[e.key];if(k){e.preventDefault();dbgStep(k)}});
+
+/* ---------- history for Exercises and Projects ---------- */
+const HMAX=40,HSYNC=30;
+let hist=store.get('ppl-hist',null);
+if(!hist||typeof hist!=='object')hist={};for(const k of['ex','pj'])if(!Array.isArray(hist[k]))hist[k]=[];
+const newHid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function histList(){return mode==='ex'||mode==='pj'?hist[mode]:null}
+function histEntry(){const L=histList();return L&&cur&&cur.hid?L.find(h=>h.hid===cur.hid)||null:null}
+function histStore(){store.set('ppl-hist',hist)}
+function histAdd(e){const L=histList();if(!L||!e||e.bk)return;if(!e.hid)e.hid=newHid();
+  if(!L.some(h=>h.hid===e.hid)){const t=Date.now();L.push({hid:e.hid,e,code:null,solved:false,at:t,c:t});while(L.length>HMAX)L.shift();histStore();scheduleSync()}}
+function histCode(){const h=histEntry();if(!h)return;const c=getCode();if(h.code!==c){h.code=c;h.at=Date.now();histStore()}}
+function histOpen(k){const L=histList();if(!L||!L[k])return;histCode();scheduleSync();const h=L[k];
+  const e=h.e;if(e.doc&&!/^https:\/\//.test(e.doc))delete e.doc;
+  show(e,h.code!=null?h.code:undefined);status(`Opened "${e.t}" from your history.`)}
+function renderHistNav(){const L=histList();const on=!!L&&L.length>0&&!!cur&&!cur.bk;$('hnav').hidden=!on;$('hcount').hidden=!on;if(!on)return;
+  const i=L.findIndex(h=>h.hid===cur.hid);
+  $('hjump').innerHTML=L.map((h,k)=>({h,k})).reverse().map(({h,k})=>`<option value="${k}"${k===i?' selected':''}>${h.solved?'✓ ':''}${esc(h.e.t)} · ${esc(String(h.e.tag||'').split(' · ')[0])}</option>`).join('');
+  $('hprev').disabled=i<=0;$('hnext').disabled=i<0||i>=L.length-1;
+  const n=L.filter(h=>h.solved).length;$('hcount').textContent=`Your ${mode==='ex'?'exercises':'projects'}: ${n} of ${L.length} solved. Use ← → or the list to go back to any of them.`}
+function histForSync(){const o={};for(const k of['ex','pj'])o[k]=hist[k].slice(-HSYNC).map(h=>{const e=Object.assign({},h.e);delete e.cx;
+  return {hid:h.hid,e,code:h.code==null?null:String(h.code).slice(0,8000),solved:!!h.solved,at:h.at||0,c:h.c||h.at||0}}).filter(h=>JSON.stringify(h.e).length<=20000);return o}
+function histMerge(o){if(!o||typeof o!=='object')return false;let ch=false;
+  for(const k of['ex','pj']){const L=hist[k];for(const r of Array.isArray(o[k])?o[k]:[]){
+    if(!r||typeof r.hid!=='string'||!r.e||typeof r.e!=='object'||typeof r.e.t!=='string'||typeof r.e.s!=='string')continue;
+    const l=L.find(h=>h.hid===r.hid);
+    if(!l){L.push({hid:r.hid,e:r.e,code:r.code==null?null:String(r.code),solved:!!r.solved,at:+r.at||0,c:+r.c||+r.at||0});ch=true;continue}
+    if(r.solved&&!l.solved){l.solved=true;ch=true}
+    if((+r.at||0)>(l.at||0)&&r.code!=null&&r.code!==l.code&&!(cur&&cur.hid===l.hid)){l.code=String(r.code);l.at=+r.at;ch=true}}
+    L.sort((a,b)=>(a.c||a.at||0)-(b.c||b.at||0));while(L.length>HMAX)L.shift()}
+  return ch}
+$('hprev').onclick=()=>{const L=histList();const i=L?L.findIndex(h=>cur&&h.hid===cur.hid):-1;if(i>0)histOpen(i-1)};
+$('hnext').onclick=()=>{const L=histList();const i=L?L.findIndex(h=>cur&&h.hid===cur.hid):-1;if(i>=0&&i<L.length-1)histOpen(i+1)};
+$('hjump').onchange=()=>histOpen(+$('hjump').value);
+
 /* ---------- start ---------- */
 const saved=store.get('ppl-cur',null);
 initEditor();applyEdPrefs();renderSync();

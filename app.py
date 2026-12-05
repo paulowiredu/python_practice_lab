@@ -182,7 +182,40 @@ def _clean_state(state):
             review[k] = {'set': v['set'][:40], 'idx': _int_in(v.get('idx'), 0, 100000, 0),
                          't': str(v.get('t', ''))[:120], 'at': float(v.get('at') or 0)}
     return {'solved': dict(list(solved.items())[:500]), 'bkdone': dict(list(bkdone.items())[:5000]),
-            'review': dict(list(review.items())[:1000])}
+            'review': dict(list(review.items())[:1000]), 'hist': _clean_hist(state.get('hist'))}
+
+
+HIST_KEEP = 30
+
+
+def _clean_hist(hist):
+    """Recent Exercises/Projects history: each entry keeps the exercise, the code written and whether it was solved."""
+    out = {'ex': [], 'pj': []}
+    if not isinstance(hist, dict):
+        return out
+    for mode in out:
+        for h in (hist.get(mode) or [])[-HIST_KEEP:] if isinstance(hist.get(mode), list) else []:
+            if not (isinstance(h, dict) and isinstance(h.get('hid'), str) and KEY_RE.match(h['hid'])):
+                continue
+            e = h.get('e')
+            if not (isinstance(e, dict) and isinstance(e.get('t'), str) and isinstance(e.get('s'), str)):
+                continue
+            try:
+                if len(json.dumps(e)) > 20000:
+                    continue
+            except (TypeError, ValueError):
+                continue
+            code = h.get('code')
+            out[mode].append({'hid': h['hid'], 'e': e, 'code': None if code is None else str(code)[:8000],
+                              'solved': bool(h.get('solved')), 'at': _num(h.get('at')), 'c': _num(h.get('c'))})
+    return out
+
+
+def _num(v):
+    try:
+        return float(v or 0)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _merge(old, new):
@@ -196,6 +229,20 @@ def _merge(old, new):
     for k in list(merged['review']):
         if k in merged['bkdone']:
             del merged['review'][k]
+    hist = _clean_hist(old.get('hist'))
+    for mode, entries in new.get('hist', {}).items():
+        mine = {h['hid']: h for h in hist[mode]}
+        for h in entries:
+            have = mine.get(h['hid'])
+            if have is None:
+                hist[mode].append(h)
+                mine[h['hid']] = h
+                continue
+            have['solved'] = have['solved'] or h['solved']
+            if h['at'] > have['at'] and h['code'] is not None:
+                have['code'], have['at'] = h['code'], h['at']
+        hist[mode] = sorted(hist[mode], key=lambda x: x['c'] or x['at'])[-HIST_KEEP:]
+    merged['hist'] = hist
     return merged
 
 
@@ -288,7 +335,7 @@ def sync_save():
     if reason:
         return jsonify(error=reason), 429
     body = request.get_json(silent=True) or {}
-    if len(request.get_data() or b'') > 400_000:
+    if len(request.get_data() or b'') > 1_500_000:
         return jsonify(error='Progress is too large to sync.'), 413
     state = _clean_state(body.get('state'))
     code = body.get('code')
@@ -458,7 +505,7 @@ def me_progress():
     reason = storage.allow('sync:' + _client_ip(), SYNC_PER_IP_HOURLY)
     if reason:
         return jsonify(error=reason), 429
-    if len(request.get_data() or b'') > 400_000:
+    if len(request.get_data() or b'') > 1_500_000:
         return jsonify(error='Progress is too large to save.'), 413
     body = request.get_json(silent=True) or {}
     state = _clean_state(body.get('state'))

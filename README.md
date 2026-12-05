@@ -29,6 +29,7 @@ tests/                 Server tests (pytest)
 - **Email sign-in**: enter your email, get a 6-digit code (or a link), and your progress is saved to your account on every device.
 - **Light and dark mode**: the moon/sun button switches between automatic, light and dark.
 - **Sync across devices**: turn on sync to get a code such as `K7QM-2XPA`, then enter it on your other devices.
+- **History**: the Exercises and Projects tabs keep your last 40 of each, with your code and a ✓ for solved ones. Go back with ← → or the list; it syncs with your account.
 - **Review mistakes**: exercises you got wrong are collected in their own list until you solve them.
 - **Search and filters**: search the whole library, show only unsolved exercises, and jump to the next unsolved one.
 - **Stronger checking**: several test inputs for some exercises, required code (for example "use a for loop"), banned shortcuts, and a warning when the answer is typed in instead of worked out.
